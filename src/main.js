@@ -54,15 +54,15 @@ const POI_LABEL = type => POI_NAMES[type] || 'Lugar';
 
 const ENDINGS = {
   escape: {
-    kicker: 'FINAL ALCANZADO · LA ESTELA DEL ESTRELLA DEL SUR', emblem: '⛵', title: 'Zarpar al continente',
+    kicker: 'FINAL ALCANZADO · LA ESTELA DEL ESTRELLA DEL SUR', emblem: 'boat', title: 'Zarpar al continente',
     text: 'Con el velero reparado y las bodegas llenas de agua segura, la aldea te despide desde el muelle. La estela del Estrella del Sur se abre paso entre el arrecife y, por primera vez en meses, el horizonte no da miedo: es una promesa. El archipiélago queda atrás, pero la isla que te salvó viaja contigo.',
   },
   observation: {
-    kicker: 'FINAL ALCANZADO · EL OCÉANO CONTESTA', emblem: '📡', title: 'La red vuelve a hablar',
+    kicker: 'FINAL ALCANZADO · EL OCÉANO CONTESTA', emblem: 'radio', title: 'La red vuelve a hablar',
     text: 'Al amanecer, las tres estaciones, la torre y la boya transmiten a la vez. La torre dibuja el mapa completo de la red y por fin escuchas la voz del océano: no era una despedida, era una invitación a volver. Durante un instante, todo el archipiélago parece respirar al mismo ritmo.',
   },
   community: {
-    kicker: 'FINAL ALCANZADO · LA ISLA QUE RESPIRA', emblem: '🏘️', title: 'La isla que respira',
+    kicker: 'FINAL ALCANZADO · LA ISLA QUE RESPIRA', emblem: 'village', title: 'La isla que respira',
     text: 'Ocho supervivientes, cuatro refugios, agua corriente y un trabajo para cada mano. La asamblea del campamento se reúne junto al fuego y decide que este lugar ya no es un naufragio: es un hogar. La isla que respira tiene por fin quien la escuche.',
   },
 };
@@ -172,7 +172,7 @@ class Game {
   }
   loadSlot(slot) {
     const r = SaveService.read(slot);
-    if (!r || r.corrupt || r.empty) { this.ui.toast('No se pudo cargar la ranura', 'error', '⚠️'); return; }
+    if (!r || r.corrupt || r.empty) { this.ui.toast('No se pudo cargar la ranura', 'error', 'warning'); return; }
     AudioSys.init(); AudioSys.startAmbient();
     const S = St.normalizeState(r.data, slot);
     this.loadSession(S, { intro: false });
@@ -221,7 +221,7 @@ class Game {
       S.quest.intro = false;
       this.showIntro();
     } else {
-      this.ui.toast(`Partida cargada · Día ${dayOf(S.time)} · ${ISLANDS[islandId].name}`, 'success', '📂', 3000);
+      this.ui.toast(`Partida cargada · Día ${dayOf(S.time)} · ${ISLANDS[islandId].name}`, 'success', 'box', 3000);
     }
   }
   showIntro() {
@@ -234,7 +234,7 @@ class Game {
       this.S.quest.intro = true;
       this.runtime.lastDay = dayOf(this.S.time);
       this.ui.showArrival('ISLA CORAL · TU HOGAR', 'Isla Coral', 'Sigue el sendero hasta el claro del campamento');
-      this.ui.toast('Explora la orilla y recoge madera, fibra y fruta', 'info', '🧭', 4200);
+      this.ui.toast('Explora la orilla y recoge madera, fibra y fruta', 'info', 'compass', 4200);
       this.saveGame(false);
     });
   }
@@ -263,11 +263,11 @@ class Game {
       this.S.stats2.days = Math.max(this.S.stats2.days || 1, dayOf(this.S.time));
       SaveService.write(this.S.slot, this.S);
       this.saveTimer = 0;
-      if (!silent) this.ui.toast('Partida guardada', 'success', '💾', 2200);
+      if (!silent) this.ui.toast('Partida guardada', 'success', 'save', 2200);
       this.refreshTitle();
     } catch (e) {
       console.error('Error guardando', e);
-      if (!silent) this.ui.toast('No se pudo guardar la partida', 'error', '⚠️', 3000);
+      if (!silent) this.ui.toast('No se pudo guardar la partida', 'error', 'warning', 3000);
     }
   }
   getWorld(islandId, cave = false) {
@@ -446,7 +446,7 @@ class Game {
   }
   openTool(tool) {
     if (!this.canOpenUI() || this.runtime.placement) return;
-    if (tool === 'build' && this.world?.isCave) { this.ui.toast('No se puede construir bajo tierra', 'error', '🚫', 2600); return; }
+    if (tool === 'build' && this.world?.isCave) { this.ui.toast('No se puede construir bajo tierra', 'error', 'warning', 2600); return; }
     AudioSys.sfx('open');
     this.ui.openModal(tool);
   }
@@ -574,7 +574,7 @@ class Game {
     if (!this.S || !evt) return;
     const unlocked = St.eventsAdd(this.S, evt);
     if (unlocked && unlocked.length) {
-      for (const def of unlocked) this.ui.toast(`Conocimiento desbloqueado: ${def.name}`, 'success', '🧠', 4200);
+      for (const def of unlocked) this.ui.toast(`Conocimiento desbloqueado: ${def.name}`, 'success', 'knowledge', 4200);
       AudioSys.sfx('unlock');
     }
   }
@@ -586,7 +586,7 @@ class Game {
       const g = goals[key];
       if (g.ready && !g.done && !R.goalNotified[key] && notify && this.canOpenUI()) {
         R.goalNotified[key] = true;
-        this.ui.toast(`Meta lista: ${g.def.name}. Ábrela en Diario → Metas`, 'success', '🎯', 4800);
+        this.ui.toast(`Meta lista: ${g.def.name}. Ábrela en Diario → Metas`, 'success', 'target', 4800);
         AudioSys.sfx('success');
       }
       if (!g.ready) R.goalNotified[key] = false;
@@ -597,7 +597,7 @@ class Game {
     R.floaters.push({ wx, wy, text, color, life, max: life });
     if (R.floaters.length > 40) R.floaters.shift();
   }
-  warnOnce(key, cond, text, ico = '⚠️') {
+  warnOnce(key, cond, text, ico = 'warning') {
     const R = this.runtime;
     if (!R.warn) R.warn = {};
     if (cond && !R.warn[key]) { R.warn[key] = true; this.ui.toast(text, 'gold', ico, 3200); }
@@ -615,7 +615,7 @@ class Game {
     if (next <= 0) {
       delete S.toolDur[id];
       St.invRemove(S, id, 1);
-      this.ui.toast(`${ITEMS[id].name} se ha roto`, 'gold', '🛠️', 2800);
+      this.ui.toast(`${ITEMS[id].name} se ha roto`, 'gold', 'craft', 2800);
       AudioSys.sfx('error');
     } else S.toolDur[id] = next;
   }
@@ -639,7 +639,7 @@ class Game {
     }
     this.processVillagers(false);
     const d = St.getDayInfo(S);
-    this.ui.toast(`Día ${dayNow} · ${d.season}`, 'info', '🌅', 3200);
+    this.ui.toast(`Día ${dayNow} · ${d.season}`, 'info', 'sunrise', 3200);
   }
   handleTimeSkip(oldDay) {
     const S = this.S; if (!S) return;
@@ -665,7 +665,7 @@ class Game {
         st.nextWorkAt += 240;
       }
     }
-    if (produced > 0 && announce) this.ui.toast(`Los aldeanos han depositado ${produced} objetos en el almacén`, 'info', '📦', 2800);
+    if (produced > 0 && announce) this.ui.toast(`Los aldeanos han depositado ${produced} objetos en el almacén`, 'info', 'box', 2800);
     return produced;
   }
 
@@ -684,9 +684,9 @@ class Game {
     if (wth.type !== R.weatherType) {
       const prev = R.weatherType;
       R.weatherType = wth.type;
-      if (wth.type === 'tormenta') this.ui.toast('Se acerca una tormenta: busca refugio', 'gold', '⛈️', 3600);
-      else if (wth.type === 'lluvia' && prev !== 'tormenta') this.ui.toast('Empieza a llover', 'info', '🌧️', 2800);
-      else if (wth.type === 'calor') this.ui.toast('Calor intenso: bebe agua con frecuencia', 'gold', '🌤️', 3200);
+      if (wth.type === 'tormenta') this.ui.toast('Se acerca una tormenta: busca refugio', 'gold', 'storm', 3600);
+      else if (wth.type === 'lluvia' && prev !== 'tormenta') this.ui.toast('Empieza a llover', 'info', 'rain', 2800);
+      else if (wth.type === 'calor') this.ui.toast('Calor intenso: bebe agua con frecuencia', 'gold', 'heat', 3200);
     }
 
     R.attackCd = Math.max(0, R.attackCd - dt);
@@ -831,12 +831,12 @@ class Game {
       st.health = clamp(st.health + dt * 0.045, 0, 100);
     }
 
-    this.warnOnce('hydration', st.hydration < 20, 'Tienes mucha sed. Bebe agua segura.', '💧');
-    this.warnOnce('satiety', st.satiety < 20, 'Tienes hambre. Come algo para recuperar fuerzas.', '🍖');
-    this.warnOnce('energy', st.energy < 15, 'Estás agotado. Duerme en un refugio.', '⚡');
-    this.warnOnce('comfort', st.comfort < 24, 'Tienes frío. Acércate a una fogata o refúgiate.', '❄️');
-    this.warnOnce('health', st.health < 25, 'Tu salud es crítica. Cúrate con vendas o comida.', '❤️');
-    this.warnOnce('sick', st.sick > 0.45, 'Estás enfermo. Toma antibióticos o descansa.', '🤒');
+    this.warnOnce('hydration', st.hydration < 20, 'Tienes mucha sed. Bebe agua segura.', 'water');
+    this.warnOnce('satiety', st.satiety < 20, 'Tienes hambre. Come algo para recuperar fuerzas.', 'food');
+    this.warnOnce('energy', st.energy < 15, 'Estás agotado. Duerme en un refugio.', 'bolt');
+    this.warnOnce('comfort', st.comfort < 24, 'Tienes frío. Acércate a una fogata o refúgiate.', 'temp');
+    this.warnOnce('health', st.health < 25, 'Tu salud es crítica. Cúrate con vendas o comida.', 'heart');
+    this.warnOnce('sick', st.sick > 0.45, 'Estás enfermo. Toma antibióticos o descansa.', 'warning');
 
     const low = $('damage-vfx');
     if (low) low.classList.toggle('low', st.health > 0 && st.health < 25);
@@ -878,7 +878,7 @@ class Game {
     this.ui.showEnding({
       defeat: true,
       kicker: 'DERROTA · LA ISLA NO PERDONA',
-      emblem: '💀',
+      emblem: 'skull',
       title: 'Te has desmayado',
       text: source === 'jabalí'
         ? 'Un jabalí te embistió cuando estabas demasiado débil. Despiertas horas más tarde, magullado y con la boca seca, pero con una segunda oportunidad.'
@@ -908,7 +908,7 @@ class Game {
     R.path = null;
     this.handleTimeSkip(oldDay);
     this.renderer.snapCamera();
-    this.ui.toast('Despiertas magullado, pero con otra oportunidad', 'info', '🌅', 3600);
+    this.ui.toast('Despiertas magullado, pero con otra oportunidad', 'info', 'sunrise', 3600);
     this.afterModalClosed();
     this.saveGame(true);
   }
@@ -1207,7 +1207,7 @@ class Game {
     const it = this.runtime.interact;
     if (!it) return;
     if (!it.enabled) {
-      this.ui.toast(it.reason || 'No puedes hacer eso ahora', 'error', '⚠️', 2400);
+      this.ui.toast(it.reason || 'No puedes hacer eso ahora', 'error', 'warning', 2400);
       AudioSys.sfx('error');
       return;
     }
@@ -1224,7 +1224,7 @@ class Game {
     S.stats2.gathered = (S.stats2.gathered || 0) + 1;
     AudioSys.sfx('splash');
     this.floater(S.player.x, S.player.y - 0.3, '+1 Agua salada', '#8fd4ff', 0.9);
-    this.ui.toast('Llenas una botella de agua salada. Hiérvela en la fogata para obtener sal.', 'info', '🌊', 2800);
+    this.ui.toast('Llenas una botella de agua salada. Hiérvela en la fogata para obtener sal.', 'info', 'water', 2800);
     this.ui.updateHUD(true);
   }
   doAttack() {
@@ -1265,10 +1265,10 @@ class Game {
   }
   toggleTorch() {
     const S = this.S; if (!S) return;
-    if (St.invCount(S, 'torch') < 1) { this.ui.toast('Necesitas una antorcha para iluminar', 'error', '🔥', 2400); return; }
+    if (St.invCount(S, 'torch') < 1) { this.ui.toast('Necesitas una antorcha para iluminar', 'error', 'fire', 2400); return; }
     S.player.torchOn = !S.player.torchOn;
     AudioSys.sfx(S.player.torchOn ? 'collect' : 'click');
-    this.ui.toast(S.player.torchOn ? 'Antorcha encendida' : 'Antorcha apagada', 'info', '🔥', 1600);
+    this.ui.toast(S.player.torchOn ? 'Antorcha encendida' : 'Antorcha apagada', 'info', 'fire', 1600);
     this.ui.updateHUD(true);
   }
 
@@ -1283,7 +1283,7 @@ class Game {
     const tool = NODE_TOOL[node.kind];
     const selected = S.selected && ITEMS[S.selected] && ITEMS[S.selected].tool === tool;
     if (NODE_REQUIRED_TOOL.has(node.kind) && !selected) {
-      this.ui.toast('Necesitas seleccionar un pico de piedra', 'error', '⛏️', 2600);
+      this.ui.toast('Necesitas seleccionar un pico de piedra', 'error', 'hammer', 2600);
       return;
     }
     const ids = Object.keys(drops);
@@ -1328,14 +1328,14 @@ class Game {
       button: 'Guardar en el cuaderno',
     }, () => {
       this.afterModalClosed();
-      this.ui.toast('Diario añadido al cuaderno de bitácora', 'success', '📓', 3200);
+      this.ui.toast('Diario añadido al cuaderno de bitácora', 'success', 'book', 3200);
       this.checkGoals();
       this.saveGame(true);
     });
   }
   lootPoi(poi, st) {
     const S = this.S, w = this.world;
-    if (st.looted) { this.ui.toast('Ya has saqueado este lugar', 'info', '📦', 2200); return; }
+    if (st.looted) { this.ui.toast('Ya has saqueado este lugar', 'info', 'box', 2200); return; }
     const loot = LOOT_POIS[poi.id] || [{ id: 'scrap', n: 1 }, { id: 'cloth', n: 1 }];
     const parts = []; let total = 0;
     for (const it of loot) {
@@ -1354,8 +1354,8 @@ class Game {
     }
     AudioSys.sfx('collect');
     this.floater(poi.x, poi.y - 0.5, parts.slice(0, 2).join(' · '), '#ffe9a8', 1.2);
-    this.ui.toast(`Saqueas ${POI_LABEL(poi.type).toLowerCase()}: ${parts.join(', ')}`, 'success', '📦', 3600);
-    if (gotFragment) this.ui.toast('Fragmento de carta náutica archivado en el diario', 'success', '🗺️', 4200);
+    this.ui.toast(`Saqueas ${POI_LABEL(poi.type).toLowerCase()}: ${parts.join(', ')}`, 'success', 'box', 3600);
+    if (gotFragment) this.ui.toast('Fragmento de carta náutica archivado en el diario', 'success', 'map', 4200);
     if (w.id === 'major_00' && poi.id === 'wreck_01') S.quest.intro = true;
     this.ui.updateHUD(true);
     this.checkGoals();
@@ -1381,7 +1381,7 @@ class Game {
         const rk = poi.type === 'tower' ? 'tower' : poi.type === 'buoy' ? 'buoy' : 'station';
         const cost = St.REPAIR_COSTS[rk];
         if (!St.canAfford(S, cost)) {
-          this.ui.toast('Faltan materiales para repararla', 'error', '⚠️', 2600);
+          this.ui.toast('Faltan materiales para repararla', 'error', 'warning', 2600);
           AudioSys.sfx('error');
           break;
         }
@@ -1392,9 +1392,9 @@ class Game {
         const repairs = St.STATION_POIS.filter(id => S.poi[id]?.repaired).length + (S.poi.tower_01?.repaired ? 1 : 0) + (S.poi.buoy_01?.repaired ? 1 : 0);
         if (repairs > (S.radio || 0)) {
           S.radio = Math.min(RADIO_SIGNALS.length, repairs);
-          this.ui.toast(`Nueva señal de radio sintonizada (${S.radio}/${RADIO_SIGNALS.length})`, 'success', '📡', 4200);
+          this.ui.toast(`Nueva señal de radio sintonizada (${S.radio}/${RADIO_SIGNALS.length})`, 'success', 'radio', 4200);
         } else {
-          this.ui.toast(`${POI_LABEL(poi.type)} reparada`, 'success', '📡', 3200);
+          this.ui.toast(`${POI_LABEL(poi.type)} reparada`, 'success', 'radio', 3200);
         }
         AudioSys.sfx('unlock');
         this.floater(poi.x, poi.y - 0.8, '¡Reparada!', '#8ff0c0', 1.3);
@@ -1407,7 +1407,7 @@ class Game {
   openCaveChest() {
     const S = this.S, w = this.world;
     const island = w.islandId || S.player.caveIsland || S.player.island;
-    if (S.caveChests[island]) { this.ui.toast('El cofre ya está vacío', 'info', '📦', 2000); return; }
+    if (S.caveChests[island]) { this.ui.toast('El cofre ya está vacío', 'info', 'box', 2000); return; }
     S.caveChests[island] = true;
     S.visitedCaves[island] = true;
     for (const [id, n] of Object.entries({ scrap: 2, battery: 1, medicine: 1, pearl: 1, cloth: 2 })) {
@@ -1424,7 +1424,7 @@ class Game {
       button: 'Guardar el cuaderno',
     }, () => {
       this.afterModalClosed();
-      this.ui.toast('Objetos del cofre guardados en la mochila', 'success', '📦', 3200);
+      this.ui.toast('Objetos del cofre guardados en la mochila', 'success', 'box', 3200);
       this.checkGoals();
       this.saveGame(true);
     });
@@ -1447,7 +1447,7 @@ class Game {
     this.handleTimeSkip(oldDay);
     this.ui.fade(true);
     setTimeout(() => { this.ui.fade(false); }, 280);
-    this.ui.toast('Duermes hasta el amanecer y recuperas energías', 'success', '🌅', 3400);
+    this.ui.toast('Duermes hasta el amanecer y recuperas energías', 'success', 'sunrise', 3400);
     this.ui.updateHUD(true);
     this.saveGame(true);
   }
@@ -1469,12 +1469,12 @@ class Game {
       case 'telar': AudioSys.sfx('open'); this.ui.openModal('craft', { tab: 'telar' }); break;
       case 'colector': case 'deposito_agua': {
         const n = Math.floor(b.water || 0);
-        if (n < 1) { this.ui.toast('Está vacío; se llena cuando llueve', 'info', '💧', 2200); break; }
+        if (n < 1) { this.ui.toast('Está vacío; se llena cuando llueve', 'info', 'water', 2200); break; }
         b.water = Math.max(0, (b.water || 0) - n);
         St.invAdd(S, 'raw_water', n); this.autoHotbar('raw_water');
         AudioSys.sfx('collect');
         this.floater(b.x + 0.5, b.y, `+${n} Agua bruta`, '#8fd4ff', 1.0);
-        this.ui.toast(`Recoges ${n} agua bruta`, 'info', '💧', 2200);
+        this.ui.toast(`Recoges ${n} agua bruta`, 'info', 'water', 2200);
         this.ui.updateHUD(true);
         break;
       }
@@ -1482,14 +1482,14 @@ class Game {
         const today = dayOf(S.time);
         if (!b.crop) {
           const seed = this.findSeed();
-          if (!seed) { this.ui.toast('Necesitas semillas para sembrar', 'error', '🌱', 2400); break; }
+          if (!seed) { this.ui.toast('Necesitas semillas para sembrar', 'error', 'grow', 2400); break; }
           St.invRemove(S, seed.seed, 1);
           b.crop = { type: seed.type, wateredDays: 0, wateredDay: 0 };
           S.stats2.planted = (S.stats2.planted || 0) + 1;
           this.addEvent('crop_planted');
           AudioSys.sfx('collect');
           this.floater(b.x + 0.5, b.y, `+${CROPS[seed.type].name}`, '#9bf0b0', 1.0);
-          this.ui.toast(`Plantas ${CROPS[seed.type].name.toLowerCase()} en la parcela`, 'success', '🌱', 2400);
+          this.ui.toast(`Plantas ${CROPS[seed.type].name.toLowerCase()} en la parcela`, 'success', 'grow', 2400);
         } else {
           const def = CROPS[b.crop.type];
           const info = St.getCropInfo(S, b);
@@ -1512,20 +1512,20 @@ class Game {
             this.addEvent('crop_harvested');
             AudioSys.sfx('collect');
             this.floater(b.x + 0.5, b.y, parts.slice(0, 2).join(' · '), '#ffe9a8', 1.1);
-            this.ui.toast(`Cosechas ${def.name.toLowerCase()}: ${parts.join(', ')}`, 'success', '🌾', 3200);
+            this.ui.toast(`Cosechas ${def.name.toLowerCase()}: ${parts.join(', ')}`, 'success', 'grow', 3200);
             this.checkGoals();
           } else if (info.watered) {
-            this.ui.toast('Ya está regado hoy; vuelve mañana', 'info', '💧', 2000);
+            this.ui.toast('Ya está regado hoy; vuelve mañana', 'info', 'water', 2000);
           } else {
             const waterId = St.invCount(S, 'raw_water') > 0 ? 'raw_water' : (St.invCount(S, 'fresh_water') > 0 ? 'fresh_water' : null);
-            if (!waterId) { this.ui.toast('Necesitas agua para regar', 'error', '💧', 2400); break; }
+            if (!waterId) { this.ui.toast('Necesitas agua para regar', 'error', 'water', 2400); break; }
             St.invRemove(S, waterId, 1);
             b.crop.wateredDay = today;
             b.crop.wateredDays = (b.crop.wateredDays || 0) + 1;
             this.addEvent('crop_watered');
             AudioSys.sfx('splash');
             this.floater(b.x + 0.5, b.y, 'Regada', '#8fd4ff', 0.9);
-            this.ui.toast(`${def.name} regada (${b.crop.wateredDays}/${def.days} días)`, 'info', '💧', 2200);
+            this.ui.toast(`${def.name} regada (${b.crop.wateredDays}/${def.days} días)`, 'info', 'water', 2200);
           }
         }
         this.ui.updateHUD(true);
@@ -1536,7 +1536,7 @@ class Game {
       case 'panel_solar': case 'bateria': case 'lampara': {
         const p = St.getPower(S);
         this.addEvent('grid_checked');
-        this.ui.toast(`Red: ${p.solarW} W solares · batería ${Math.round(p.wh)}/${p.cap} Wh · ${p.powered ? 'con corriente' : 'sin batería'}`, 'info', '⚡', 3600);
+        this.ui.toast(`Red: ${p.solarW} W solares · batería ${Math.round(p.wh)}/${p.cap} Wh · ${p.powered ? 'con corriente' : 'sin batería'}`, 'info', 'bolt', 3600);
         AudioSys.sfx('click');
         break;
       }
@@ -1563,7 +1563,7 @@ class Game {
     AudioSys.sfx('open');
     this.ui.fade(true); setTimeout(() => this.ui.fade(false), 260);
     this.ui.showArrival('BAJO TIERRA', POI_NAMES.cave, `${ISLANDS[island].name} · enciende una antorcha con R`);
-    this.ui.toast('Usa una antorcha (R) para iluminar la cueva', 'info', '🔥', 4000);
+    this.ui.toast('Usa una antorcha (R) para iluminar la cueva', 'info', 'fire', 4000);
     this.saveGame(true);
   }
   exitCave(silent = false) {
@@ -1588,18 +1588,18 @@ class Game {
     this.renderer.snapCamera();
     if (!silent) {
       AudioSys.sfx('close');
-      this.ui.toast('Vuelves a la superficie', 'info', '☀️', 2400);
+      this.ui.toast('Vuelves a la superficie', 'info', 'sun', 2400);
     }
     this.saveGame(true);
   }
   repairBoat() {
     const S = this.S; if (!S || S.boat.repaired) return;
-    if (!St.canAfford(S, St.BOAT_COST)) { this.ui.toast('Faltan materiales para reparar el velero', 'error', '⛵', 2600); AudioSys.sfx('error'); return; }
+    if (!St.canAfford(S, St.BOAT_COST)) { this.ui.toast('Faltan materiales para reparar el velero', 'error', 'boat', 2600); AudioSys.sfx('error'); return; }
     St.payCost(S, St.BOAT_COST);
     S.boat.repaired = true;
     S.stats2.repairs = (S.stats2.repairs || 0) + 1;
     AudioSys.sfx('success');
-    this.ui.toast('El velero Estrella del Sur está listo para zarpar', 'success', '⛵', 4200);
+    this.ui.toast('El velero Estrella del Sur está listo para zarpar', 'success', 'boat', 4200);
     this.ui.updateHUD(true);
     this.checkGoals();
   }
@@ -1607,10 +1607,10 @@ class Game {
     const S = this.S; if (!S) return;
     const def = ISLANDS[id];
     if (!def || id === S.player.island) return;
-    if (this.world?.isCave) { this.ui.toast('Vuelve a la superficie para zarpar', 'error', '⛵', 2400); return; }
-    if (!S.boat.repaired) { this.ui.toast('El velero está averiado', 'error', '⛵', 2400); return; }
+    if (this.world?.isCave) { this.ui.toast('Vuelve a la superficie para zarpar', 'error', 'boat', 2400); return; }
+    if (!S.boat.repaired) { this.ui.toast('El velero está averiado', 'error', 'boat', 2400); return; }
     const need = this.travelWaterNeed(def.sectors);
-    if (St.invCount(S, 'fresh_water') < need) { this.ui.toast(`Necesitas ${need} aguas seguras para la travesía`, 'error', '💧', 2800); return; }
+    if (St.invCount(S, 'fresh_water') < need) { this.ui.toast(`Necesitas ${need} aguas seguras para la travesía`, 'error', 'water', 2800); return; }
     St.invRemove(S, 'fresh_water', need);
     const oldDay = dayOf(S.time);
     S.time += def.sectors * 2 * 60;
@@ -1637,7 +1637,7 @@ class Game {
       this.ui.showArrival('NUEVO DESTINO', def.name, def.temp);
     }, 320);
     this.handleTimeSkip(oldDay);
-    this.ui.toast(`${def.name} descubierta · Día ${dayOf(S.time)}`, 'success', '🧭', 3400);
+    this.ui.toast(`${def.name} descubierta · Día ${dayOf(S.time)}`, 'success', 'compass', 3400);
     this.ui.updateHUD(true);
     this.checkGoals();
     this.saveGame(true);
@@ -1651,7 +1651,7 @@ class Game {
     const r = RECIPES[id]; if (!r) return;
     const near = this.getStationsNear();
     const c = St.canCraftRecipe(S, id, near);
-    if (!c.ok) { this.ui.toast(c.reason || 'No puedes fabricarlo', 'error', '⚠️', 2400); AudioSys.sfx('error'); return; }
+    if (!c.ok) { this.ui.toast(c.reason || 'No puedes fabricarlo', 'error', 'warning', 2400); AudioSys.sfx('error'); return; }
     St.payCost(S, r.inputs);
     const inputs = Object.entries(r.inputs).map(([k, n]) => `${n} ${ITEMS[k]?.name || k} ${St.invCount(S, k)}/${n}`).join(', ');
     const parts = [];
@@ -1672,7 +1672,7 @@ class Game {
     else if (r.out.fresh_water) this.addEvent('water_boiled');
     if (r.station === 'fogata') S.stats2.cooked = (S.stats2.cooked || 0) + total;
     AudioSys.sfx('craft');
-    this.ui.toast(`Fabricado: ${parts.join(', ')}`, 'success', '🛠️', 2800);
+    this.ui.toast(`Fabricado: ${parts.join(', ')}`, 'success', 'craft', 2800);
     this.ui.updateHUD(true);
     this.ui.refreshModal();
     this.checkGoals();
@@ -1688,7 +1688,7 @@ class Game {
     if (u.sick) {
       const filtro = St.knowledgeProgress(S, 'filtro_basico').unlocked && id === 'raw_water';
       st.sick = clamp(st.sick + u.sick * (filtro ? 0.9 : 1), 0, 1);
-      if (u.sick > 0.2) this.ui.toast('Puede que te siente mal…', 'gold', '🤢', 2600);
+      if (u.sick > 0.2) this.ui.toast('Puede que te siente mal…', 'gold', 'warning', 2600);
     }
     if (id === 'medicine') st.sick = Math.max(0, st.sick - 0.7);
     if (id === 'herbs') st.sick = Math.max(0, st.sick - 0.2);
@@ -1697,7 +1697,7 @@ class Game {
     const cat = def.cat;
     AudioSys.sfx(cat === 'bebida' ? 'drink' : 'eat');
     this.floater(S.player.x, S.player.y - 0.3, `+${def.name}`, '#9bf0b0', 0.9);
-    this.ui.toast(`Usas ${def.name}`, 'success', '✅', 1800);
+    this.ui.toast(`Usas ${def.name}`, 'success', 'check', 1800);
     this.ui.updateHUD(true);
     this.checkGoals();
   }
@@ -1705,12 +1705,12 @@ class Game {
     const S = this.S, npc = NPCS[id]; if (!S || !npc) return;
     const st = S.npcs[id] || (S.npcs[id] = { recruited: false, job: npc.job, met: true, nextWorkAt: 0 });
     if (st.recruited) return;
-    if (!St.canAfford(S, npc.request)) { this.ui.toast('Faltan materiales para su petición', 'error', '⚠️', 2400); return; }
+    if (!St.canAfford(S, npc.request)) { this.ui.toast('Faltan materiales para su petición', 'error', 'warning', 2400); return; }
     St.payCost(S, npc.request);
     st.recruited = true; st.met = true; st.job = npc.job; st.nextWorkAt = S.time + 240;
     S.npcs[id] = st;
     AudioSys.sfx('success');
-    this.ui.toast(`${npc.name} se une a tu aldea como ${JOBS[npc.job].name.toLowerCase()}`, 'success', '🤝', 3800);
+    this.ui.toast(`${npc.name} se une a tu aldea como ${JOBS[npc.job].name.toLowerCase()}`, 'success', 'hand', 3800);
     this.spawnVillagers();
     if (this.runtime.modal?.kind === 'npc') {
       this.runtime.modal.justRecruited = id;
@@ -1727,7 +1727,7 @@ class Game {
     st.job = job;
     if (!st.nextWorkAt) st.nextWorkAt = S.time + 240;
     AudioSys.sfx('click');
-    this.ui.toast(`${npc?.name || 'Aldeano'} ahora trabaja como ${JOBS[job].name.toLowerCase()}`, 'info', '🧭', 2400);
+    this.ui.toast(`${npc?.name || 'Aldeano'} ahora trabaja como ${JOBS[job].name.toLowerCase()}`, 'info', 'compass', 2400);
     this.ui.refreshModal();
     this.ui.updateHUD(true);
   }
@@ -1738,11 +1738,11 @@ class Game {
   startPlacement(type) {
     const S = this.S, w = this.world;
     if (!S || !w || !BUILDINGS[type]) return;
-    if (w.isCave) { this.ui.toast('No se puede construir bajo tierra', 'error', '🚫', 2400); return; }
+    if (w.isCave) { this.ui.toast('No se puede construir bajo tierra', 'error', 'warning', 2400); return; }
     const lock = St.BUILD_LOCK[type];
     const built = new Set(S.buildings.map(b => b.type));
-    if (lock && !built.has(lock.needs)) { this.ui.toast(lock.label, 'error', '🔒', 2400); return; }
-    if (!St.canAfford(S, BUILDINGS[type].cost)) { this.ui.toast('Faltan materiales', 'error', '⚠️', 2400); return; }
+    if (lock && !built.has(lock.needs)) { this.ui.toast(lock.label, 'error', 'lock', 2400); return; }
+    if (!St.canAfford(S, BUILDINGS[type].cost)) { this.ui.toast('Faltan materiales', 'error', 'warning', 2400); return; }
     const def = BUILDINGS[type];
     this.ui.closeModal();
     this.runtime.placement = { type };
@@ -1801,13 +1801,13 @@ class Game {
     const S = this.S, w = this.world, pl = this.runtime.placement, info = this.runtime.placeInfo;
     if (!S || !w || !pl || !info) return;
     if (!info.valid) {
-      this.ui.toast(info.reason || 'No se puede construir aquí', 'error', '🚫', 2400);
+      this.ui.toast(info.reason || 'No se puede construir aquí', 'error', 'warning', 2400);
       AudioSys.sfx('error');
       return;
     }
     const def = BUILDINGS[pl.type];
     if (!St.canAfford(S, def.cost)) {
-      this.ui.toast('Faltan materiales para construir', 'error', '⚠️', 2600);
+      this.ui.toast('Faltan materiales para construir', 'error', 'warning', 2600);
       AudioSys.sfx('error');
       this.cancelPlacement(true);
       return;
@@ -1823,7 +1823,7 @@ class Game {
     S.stats2.built = (S.stats2.built || 0) + 1;
     this.addEvent(St.BUILD_EVENT(b.type));
     AudioSys.sfx('build');
-    this.ui.toast(`${def.name} construido`, 'success', def.icon || '🔨', 2800);
+    this.ui.toast(`${def.name} construido`, 'success', def.icon || 'hammer', 2800);
     this.floater(b.x + b.w / 2, b.y + b.h / 2, `+${def.name}`, '#b8f6ff', 1.1);
     this.cancelPlacement(true);
     this.ui.updateHUD(true);
@@ -1844,8 +1844,8 @@ class Game {
   // =========================================================================
   startFishing() {
     const S = this.S, w = this.world; if (!S || !w || this.fishing) return;
-    if (St.invCount(S, 'fishing_rod') < 1) { this.ui.toast('Necesitas una caña de pescar', 'error', '🎣', 2400); return; }
-    if (!this.nearWater()) { this.ui.toast('Acércate al agua para pescar', 'error', '🌊', 2400); return; }
+    if (St.invCount(S, 'fishing_rod') < 1) { this.ui.toast('Necesitas una caña de pescar', 'error', 'fish', 2400); return; }
+    if (!this.nearWater()) { this.ui.toast('Acércate al agua para pescar', 'error', 'water', 2400); return; }
     S.selected = 'fishing_rod';
     this.keys.clear(); this.resetJoystick(); this.runtime.path = null; S.player.moving = false;
     this.fishing = {
@@ -1905,7 +1905,7 @@ class Game {
       this.floater(S.player.x, S.player.y - 0.3, `+${n} Pescado crudo`, '#8fd4ff', 1.1);
       AudioSys.sfx('fish');
       this.endFishing(true);
-      this.ui.toast(`¡Has pescado ${n === 2 ? '2 pescados' : 'un pescado'}!`, 'success', '🎣', 3200);
+      this.ui.toast(`¡Has pescado ${n === 2 ? '2 pescados' : 'un pescado'}!`, 'success', 'fish', 3200);
       this.ui.updateHUD(true);
     } else {
       AudioSys.sfx('splash');
@@ -1918,7 +1918,7 @@ class Game {
     const had = !!this.fishing;
     this.fishing = null;
     if (had && !silent) {
-      if (msg) this.ui.toast(msg, 'info', '🎣', 2400);
+      if (msg) this.ui.toast(msg, 'info', 'fish', 2400);
       this.ui.setPrompt('Explora la isla');
       this.ui.setAction('Acción', 'i-hand', false);
     }
@@ -1987,7 +1987,7 @@ class Game {
       case 'store-put': {
         if (!S || St.invCount(S, id) < 1) break;
         if (St.addToStore(S, id, 1) > 0) { St.invRemove(S, id, 1); AudioSys.sfx('click'); refresh(); }
-        else { this.ui.toast('El almacén está lleno', 'error', '📦', 2200); AudioSys.sfx('error'); }
+        else { this.ui.toast('El almacén está lleno', 'error', 'box', 2200); AudioSys.sfx('error'); }
         break;
       }
       case 'store-take': {
@@ -2019,7 +2019,7 @@ class Game {
         if (!S) break;
         this.addEvent('grid_checked');
         const p = St.getPower(S);
-        this.ui.toast(`Red: ${p.solarW} W solares · batería ${Math.round(p.wh)}/${p.cap} Wh · ${p.powered ? 'con corriente' : 'sin batería'}`, 'info', '⚡', 3600);
+        this.ui.toast(`Red: ${p.solarW} W solares · batería ${Math.round(p.wh)}/${p.cap} Wh · ${p.powered ? 'con corriente' : 'sin batería'}`, 'info', 'bolt', 3600);
         AudioSys.sfx('click'); refresh(); break;
       }
       case 'goal-go': this.triggerGoal(actEl.dataset.goal); break;
