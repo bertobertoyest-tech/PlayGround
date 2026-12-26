@@ -369,7 +369,7 @@ export class UI {
     if (storeIds.length) {
       storeHtml += '<div class="store-list">' + storeIds.map(id => `<div class="store-row">${iconCanvasHTML(id)}<b>${esc(ITEMS[id].name)}</b><span>×${S.store[id]}</span><button data-act="store-take" data-id="${id}">Sacar 1</button><button data-act="store-take-all" data-id="${id}">Todo</button></div>`).join('') + '</div>';
     } else {
-      storeHtml += '<p style="margin:0;font-size:12px;color:#9fbcc8;font-weight:700">Vacío. Los aldeanos depositan aquí lo que producen cada 4 h. Construye baúles para ampliar su capacidad.</p>';
+      storeHtml += '<p class="empty-note" style="margin:0">Vacío. Los aldeanos depositan aquí lo que producen cada 4 h. Construye baúles para ampliar su capacidad.</p>';
     }
     storeHtml += '</div>';
     const chips = this.getStatusChips().slice(0, 4).map(c => `<span class="status-chip ${c.cls}">${esc(c.text)}</span>`).join('');
@@ -435,7 +435,7 @@ export class UI {
         <div class="craft-note">${esc(r.note || '')}</div>
         <div class="craft-output">Produce: ${iconCanvasHTML(outId)} ${esc(outDef?.name || outId)} ×${r.out[outId]}${r.time ? ` · ${r.time} s` : ''}</div>
         <div class="build-costs" style="margin-bottom:13px">${Object.entries(r.inputs).map(([k, n]) => `<span class="cost-chip ${St.invCount(S, k) >= n ? '' : 'missing'}">${iconCanvasHTML(k)}${esc(ITEMS[k]?.name || k)} ${St.invCount(S, k)}/${n}</span>`).join('')}</div>
-        ${!stationOk ? `<div class="craft-note" style="border-left-color:#ffb454">Acércate a una estación de tipo <b>${esc(station.name)}</b> para fabricar esta receta. ${esc(station.desc)}</div>` : ''}
+        ${!stationOk ? `<div class="craft-note warn">Acércate a una estación de tipo <b>${esc(station.name)}</b> para fabricar esta receta. ${esc(station.desc)}</div>` : ''}
         <button class="btn primary" data-act="craft-do" data-id="${m.recipe}" ${c.ok ? '' : 'disabled'}>${c.ok ? 'Fabricar' : (stationOk ? 'Faltan materiales' : 'Estación demasiado lejos')}</button>
       </div>`;
     } else {
@@ -487,7 +487,7 @@ export class UI {
     const canSail = !same && boatOk && waterOk && !inCave;
     const chips = ISLAND_LIST.map(isl => {
       const vis = S.visited[isl.id] || S.discovered[isl.id];
-      return `<button class="island-chip ${m.island === isl.id ? 'active' : ''}" data-act="map-select" data-id="${isl.id}"><i style="background:${vis ? isl.color : '#41576b'}"></i>${vis ? esc(isl.name) : '¿? ¿?'} <em>${isl.kind === 'major' ? 'MAYOR' : 'ISLOTE'}</em></button>`;
+      return `<button class="island-chip ${m.island === isl.id ? 'active' : ''}" data-act="map-select" data-id="${isl.id}"><i style="background:${vis ? isl.color : '#b7a17a'}"></i>${vis ? esc(isl.name) : '¿? ¿?'} <em>${isl.kind === 'major' ? 'MAYOR' : 'ISLOTE'}</em></button>`;
     }).join('');
     const npcCount = NPC_LIST.filter(n => n.island === sel.id).length;
     const visited = !!S.visited[sel.id] || !!S.discovered[sel.id];
@@ -506,7 +506,7 @@ export class UI {
     <div class="modal-body"><div class="map-layout">
       <div>
         <div class="chart-wrap"><canvas id="chart-canvas" width="880" height="550"></canvas></div>
-        <div class="chart-legend"><span><i style="background:#ffd166"></i>Tu isla</span><span><i style="background:#57e0d0"></i>Red de observación</span><span><i style="background:#ff9cc8"></i>Supervivientes</span><span><i style="background:#41576b"></i>Sin descubrir</span><span class="legend-tap">${icon('tap')} Toca un punto de la carta</span></div>
+        <div class="chart-legend"><span><i style="background:#c9533a"></i>Tu isla</span><span><i style="background:#1f8a86"></i>Red de observación</span><span><i style="background:#c9577a"></i>Supervivientes</span><span><i style="background:#b7a17a"></i>Sin descubrir</span><span class="legend-tap">${icon('tap')} Toca un punto de la carta</span></div>
         <div class="island-chips">${chips}</div>
       </div>
       <div class="travel-card">
@@ -531,49 +531,73 @@ export class UI {
     const cv = $('chart-canvas'); if (!cv) return;
     const S = this.game.S, m = this.game.runtime.modal; if (!m) return;
     const ctx = cv.getContext('2d'); const W = cv.width, H = cv.height;
+    const INK = '#3a2818', INK_SOFT = 'rgba(58,40,24,.62)', INK_FAINT = 'rgba(58,40,24,.16)';
     ctx.clearRect(0, 0, W, H);
-    // Mar
+    // Pergamino envejecido: fibra, manchas de sal y borde tostado
     const sea = ctx.createLinearGradient(0, 0, W, H);
-    sea.addColorStop(0, '#12405f'); sea.addColorStop(0.5, '#0d3350'); sea.addColorStop(1, '#082740');
+    sea.addColorStop(0, '#f5e8c8'); sea.addColorStop(0.48, '#ecd9b0'); sea.addColorStop(1, '#dcc38f');
     ctx.fillStyle = sea; ctx.fillRect(0, 0, W, H);
-    // textura de olas
-    ctx.strokeStyle = 'rgba(160,220,235,.07)'; ctx.lineWidth = 2;
-    for (let y = 26; y < H; y += 34) {
+    for (const [sx, sy, sr] of [[0, 0, 240], [W, 0, 260], [0, H, 280], [W, H, 300], [W * 0.58, 0, 160], [W * 0.4, H, 180]]) {
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      g.addColorStop(0, 'rgba(124,86,40,.26)'); g.addColorStop(1, 'rgba(124,86,40,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.fillStyle = 'rgba(92,64,32,.10)';
+    for (let i = 0; i < 340; i++) {
+      const gx = (i * 197.3 + 31) % W, gy = (i * 89.7 + (i % 7) * 13) % H;
+      ctx.fillRect(gx | 0, gy | 0, (i % 4) + 1, 1);
+    }
+    // Olas dibujadas a pluma
+    ctx.strokeStyle = 'rgba(84,62,36,.11)'; ctx.lineWidth = 1.5;
+    for (let y = 24; y < H; y += 36) {
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 22) { const yy = y + Math.sin(x * 0.03 + y * 0.05) * 5; if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
+      for (let x = 0; x <= W; x += 20) { const yy = y + Math.sin(x * 0.032 + y * 0.05) * 4.5; if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
       ctx.stroke();
     }
-    // retícula
-    ctx.strokeStyle = 'rgba(255,224,160,.10)'; ctx.lineWidth = 1;
+    // Retícula de meridiano y paralelos
+    ctx.strokeStyle = INK_FAINT; ctx.lineWidth = 1;
     for (let gx = 66; gx <= W - 66; gx += (W - 132) / 8) { ctx.beginPath(); ctx.moveTo(gx, 40); ctx.lineTo(gx, H - 36); ctx.stroke(); }
     for (let gy = 54; gy <= H - 54; gy += (H - 108) / 5) { ctx.beginPath(); ctx.moveTo(52, gy); ctx.lineTo(W - 52, gy); ctx.stroke(); }
-    // rosa de los vientos
+    // Rosa de los vientos y líneas de rumbo
     ctx.save(); ctx.translate(92, 104);
-    ctx.fillStyle = 'rgba(8,28,46,.6)'; ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,214,120,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(84,62,36,.12)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8, cos = Math.cos(a), sin = Math.sin(a);
+      ctx.beginPath(); ctx.moveTo(cos * 50, sin * 50); ctx.lineTo(cos * 720, sin * 720); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(248,237,212,.7)'; ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(58,40,24,.72)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(58,40,24,.32)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 39, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 8; i++) {
-      const a = i * Math.PI / 4, r1 = i % 2 === 0 ? 38 : 25, r2 = 8;
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,214,120,.8)' : 'rgba(255,214,120,.4)';
+      const a = (i * Math.PI) / 4 - Math.PI / 2, r1 = i % 2 === 0 ? 38 : 25, r2 = 7;
+      if (i === 0) ctx.fillStyle = '#c4533a';
+      else ctx.fillStyle = i % 2 === 0 ? 'rgba(58,40,24,.85)' : 'rgba(58,40,24,.4)';
       ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a + 1.57) * r2, Math.sin(a + 1.57) * r2); ctx.lineTo(Math.cos(a - 1.57) * r2, Math.sin(a - 1.57) * r2); ctx.closePath(); ctx.fill();
     }
-    ctx.fillStyle = '#ffe2a6'; ctx.font = '700 15px "Pixelify Sans", Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', 0, -31);
+    ctx.fillStyle = '#e9b44c'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#8a2f1e'; ctx.font = '700 14px "Pixelify Sans", Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', 0, -54);
     ctx.restore();
-    // marco
-    ctx.strokeStyle = 'rgba(255,214,120,.35)'; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20);
-    ctx.strokeStyle = 'rgba(255,214,120,.15)'; ctx.lineWidth = 1; ctx.strokeRect(17, 17, W - 34, H - 34);
-    // título de la carta
-    ctx.fillStyle = 'rgba(255,226,166,.85)'; ctx.font = '700 15px "Pixelify Sans", Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // Marco de la carta
+    ctx.strokeStyle = 'rgba(58,40,24,.78)'; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20);
+    ctx.strokeStyle = 'rgba(58,40,24,.32)'; ctx.lineWidth = 1; ctx.strokeRect(17, 17, W - 34, H - 34);
+    ctx.fillStyle = '#8a5c2a';
+    for (const [cx, cy] of [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]]) { ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill(); }
+    // Título de la carta con subrayado
+    ctx.fillStyle = '#3d2915'; ctx.font = '700 16px "Pixelify Sans", Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('ARCHIPIÉLAGO ESTRELLA DEL SUR', W / 2, 34);
+    ctx.strokeStyle = 'rgba(58,40,24,.42)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 184, 46); ctx.lineTo(W / 2 - 12, 46); ctx.moveTo(W / 2 + 12, 46); ctx.lineTo(W / 2 + 184, 46); ctx.stroke();
+    ctx.fillStyle = '#a83f2a'; ctx.beginPath(); ctx.moveTo(W / 2, 42); ctx.lineTo(W / 2 + 5, 46); ctx.lineTo(W / 2, 50); ctx.lineTo(W / 2 - 5, 46); ctx.closePath(); ctx.fill();
 
     const cur = S.player.island, selId = m.island;
     const curDef = ISLANDS[cur], selDef = ISLANDS[selId];
     const curPos = this.chartXY(curDef, W, H), selPos = this.chartXY(selDef, W, H);
-    // ruta punteada
+    // Ruta punteada a tinta coral
     if (selId !== cur) {
-      ctx.save(); ctx.setLineDash([9, 8]); ctx.strokeStyle = 'rgba(255,214,120,.65)'; ctx.lineWidth = 2.5;
+      ctx.save(); ctx.setLineDash([9, 8]); ctx.strokeStyle = 'rgba(168,63,42,.75)'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(curPos.x, curPos.y); ctx.quadraticCurveTo((curPos.x + selPos.x) / 2, (curPos.y + selPos.y) / 2 - 34, selPos.x, selPos.y); ctx.stroke(); ctx.restore();
     }
-    // islas
+    // Islas
     const hits = [];
     for (const def of ISLAND_LIST) {
       const pos = this.chartXY(def, W, H);
@@ -582,67 +606,91 @@ export class UI {
       const visited = !!S.visited[def.id] || !!S.discovered[def.id];
       const selected = def.id === selId;
       const rr = r + 10;
-      // halo
-      if (major) { ctx.fillStyle = visited ? 'rgba(90,190,200,.14)' : 'rgba(50,90,120,.18)'; ctx.beginPath(); ctx.ellipse(pos.x, pos.y, rr + 9, rr + 5, 0, 0, Math.PI * 2); ctx.fill(); }
-      // silueta irregular
-      ctx.beginPath();
-      for (let i = 0; i <= 22; i++) {
-        const a = (i / 22) * Math.PI * 2;
-        const wob = 1 + 0.16 * Math.sin(a * 3 + def.chart.nx * 20) + 0.09 * Math.sin(a * 5 + def.chart.ny * 13);
-        const x = pos.x + Math.cos(a) * rr * wob, y = pos.y + Math.sin(a) * rr * 0.82 * wob;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = visited ? def.color : '#1b3f57';
-      ctx.fill();
-      ctx.strokeStyle = visited ? 'rgba(255,255,255,.35)' : 'rgba(140,180,200,.28)';
-      ctx.lineWidth = 2; ctx.stroke();
+      const traceIsle = () => {
+        ctx.beginPath();
+        for (let i = 0; i <= 22; i++) {
+          const a = (i / 22) * Math.PI * 2;
+          const wob = 1 + 0.16 * Math.sin(a * 3 + def.chart.nx * 20) + 0.09 * Math.sin(a * 5 + def.chart.ny * 13);
+          const x = pos.x + Math.cos(a) * rr * wob, y = pos.y + Math.sin(a) * rr * 0.82 * wob;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      };
+      // Halo de bajío
+      if (major) { ctx.fillStyle = visited ? 'rgba(84,124,96,.15)' : 'rgba(124,98,58,.13)'; ctx.beginPath(); ctx.ellipse(pos.x, pos.y, rr + 10, rr + 6, 0, 0, Math.PI * 2); ctx.fill(); }
+      // Silueta
+      traceIsle();
       if (visited) {
-        ctx.fillStyle = 'rgba(255,255,255,.22)';
-        ctx.beginPath(); ctx.ellipse(pos.x - rr * 0.2, pos.y - rr * 0.25, rr * 0.45, rr * 0.25, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.globalAlpha = .86; ctx.fillStyle = def.color; ctx.fill(); ctx.restore();
+        ctx.save(); ctx.globalAlpha = .2; ctx.fillStyle = '#fff6df'; traceIsle(); ctx.fill(); ctx.restore();
       } else {
-        ctx.fillStyle = 'rgba(190,220,235,.6)'; ctx.font = '700 17px "Pixelify Sans", Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(196,172,126,.55)'; ctx.fill();
+      }
+      // Achurado sepia en islas sin cartografiar
+      if (!visited) {
+        ctx.save(); traceIsle(); ctx.clip();
+        ctx.strokeStyle = 'rgba(92,64,32,.28)'; ctx.lineWidth = 1.4;
+        for (let d = -rr * 2; d <= rr * 2; d += 7) { ctx.beginPath(); ctx.moveTo(pos.x + d - rr, pos.y - rr); ctx.lineTo(pos.x + d + rr, pos.y + rr); ctx.stroke(); }
+        ctx.restore();
+      }
+      // Contorno a pluma
+      traceIsle();
+      ctx.strokeStyle = visited ? INK : 'rgba(58,40,24,.58)';
+      ctx.lineWidth = visited ? 2.4 : 2;
+      if (!visited) ctx.setLineDash([5, 4]);
+      ctx.stroke(); ctx.setLineDash([]);
+      if (visited) {
+        ctx.save(); ctx.globalAlpha = .24; ctx.fillStyle = '#fff8e4';
+        ctx.beginPath(); ctx.ellipse(pos.x - rr * 0.2, pos.y - rr * 0.25, rr * 0.45, rr * 0.25, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.strokeStyle = 'rgba(58,40,24,.28)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(pos.x + rr * 0.06, pos.y + rr * 0.05, rr * 0.6, rr * 0.42, 0.2, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(58,40,24,.62)'; ctx.font = '700 17px "Pixelify Sans", Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('?', pos.x, pos.y - 1);
       }
-      // puntos de interés en islas visitadas
+      // Puntos de interés en islas visitadas
       if (visited) {
         const defPois = def.pois || [];
         defPois.forEach((p, i) => {
           if (p.type === 'npc') return;
           const a = (i / Math.max(1, defPois.length)) * Math.PI * 2 + 0.5;
           const px = pos.x + Math.cos(a) * rr * 0.62, py = pos.y + Math.sin(a) * rr * 0.5;
-          const stObj = S.poi[p.id] || {};
-          let col = p.type === 'cave' ? '#b59cff' : p.type === 'wreck' || p.type === 'tidewreck' ? '#ff9d5c' : p.type === 'ruin' ? '#e0c68a' : p.type === 'diary' ? '#f4e6c0' : '#57e0d0';
-          if (stObj.used === undefined && (p.type === 'wreck' || p.type === 'ruin' || p.type === 'tidewreck')) { /* loot not taken */ }
-          ctx.fillStyle = '#07182b'; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+          const col = p.type === 'cave' ? '#7a5fb0' : p.type === 'wreck' || p.type === 'tidewreck' ? '#d1623f' : p.type === 'ruin' ? '#c9a35a' : p.type === 'diary' ? '#f8efd8' : '#1f8a86';
+          ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px, py, 4.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 2.9, 0, Math.PI * 2); ctx.fill();
         });
       }
-      // selección
+      // Selección
       if (selected) {
-        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#b8452d'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
         ctx.beginPath(); ctx.arc(pos.x, pos.y, rr + 12, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(184,69,45,.28)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, rr + 17, 0, Math.PI * 2); ctx.stroke();
       }
-      // etiqueta
+      // Etiqueta
       const label = visited ? def.name : '¿? ¿?';
       const nameY = pos.y + rr + (major ? 14 : 12);
-      ctx.font = `${major ? '700 15px' : '600 12px'} "Pixelify Sans", Nunito, sans-serif`;
+      ctx.font = visited
+        ? `${major ? '700 15px' : '600 12px'} "Pixelify Sans", Nunito, sans-serif`
+        : `${major ? '800 14px' : '700 11px'} Nunito, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,18,32,.85)'; ctx.strokeText(label, pos.x, nameY);
-      ctx.fillStyle = visited ? '#fff4d6' : '#8fb0c2'; ctx.fillText(label, pos.x, nameY);
+      ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(242,228,197,.92)'; ctx.lineJoin = 'round'; ctx.strokeText(label, pos.x, nameY);
+      ctx.fillStyle = visited ? '#33210f' : INK_SOFT; ctx.fillText(label, pos.x, nameY);
       if (major) {
-        ctx.font = '700 10px Nunito, sans-serif'; ctx.fillStyle = visited ? 'rgba(200,225,232,.72)' : 'rgba(140,170,190,.6)';
+        ctx.font = '700 10px Nunito, sans-serif'; ctx.lineWidth = 3; ctx.strokeText(visited ? def.temp : 'sin cartografiar', pos.x, nameY + 15);
+        ctx.fillStyle = visited ? 'rgba(70,50,30,.74)' : 'rgba(70,50,30,.45)';
         ctx.fillText(visited ? def.temp : 'sin cartografiar', pos.x, nameY + 15);
       }
       hits.push({ id: def.id, x: pos.x, y: pos.y, r: rr + 12 });
     }
-    // marcador de posición actual
+    // Marcador de posición actual
     if (!curDef) { this.chartHits = hits; return; }
     const bob = Math.sin((performance.now() / 1000) * 3) * 2;
     ctx.save(); ctx.translate(curPos.x, curPos.y - (curDef.kind === 'major' ? 44 : 30) + bob);
-    ctx.fillStyle = '#fff4d6'; ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(-8, -2); ctx.lineTo(8, -2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ff7a4d'; ctx.beginPath(); ctx.arc(0, -7, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#07182b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -7, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fbf1d7'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 13); ctx.lineTo(-8, -2); ctx.lineTo(8, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c9533a'; ctx.beginPath(); ctx.arc(0, -7, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,244,214,.75)'; ctx.beginPath(); ctx.arc(-2, -9, 1.8, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     this.chartHits = hits;
   }
@@ -713,7 +761,7 @@ export class UI {
           <div class="k-bonus">${kp.unlocked ? `${icon('check')} ` : `${icon('lock')} `}${esc(def.bonus)}</div>
         </div>`;
       }).join('');
-      body = `<p style="margin:0 0 12px;font-size:13px;color:#c7d9e0;font-weight:600">Cada rama se desbloquea reuniendo evidencias únicas mientras juegas. Las ramas desbloqueadas aplican mejoras permanentes a tu supervivencia.</p><div class="knowledge-grid">${cards}</div>`;
+      body = `<p class="paper-lead">Cada rama se desbloquea reuniendo evidencias únicas mientras juegas. Las ramas desbloqueadas aplican mejoras permanentes a tu supervivencia.</p><div class="knowledge-grid">${cards}</div>`;
     } else if (m.tab === 'aldea') {
       const isl = ISLANDS[S.player.island];
       const power = St.getPower(S);
@@ -727,7 +775,7 @@ export class UI {
         return `<div class="resident-card ${st.recruited ? 'recruited' : ''}">
           <div class="resident-avatar">${portraitCanvasHTML(npc.id)}</div>
           <div class="resident-info">
-            <h4>${esc(npc.name)} ${st.recruited ? `<small>${JOB_ICON[st.job] ? icon(JOB_ICON[st.job]) : ''}${esc(jobDef?.name || '')}</small>` : `<small style="color:#9fbcc8">${met ? 'Aún sin reclutar' : 'Por conocer'}</small>`}</h4>
+            <h4>${esc(npc.name)} ${st.recruited ? `<small>${JOB_ICON[st.job] ? icon(JOB_ICON[st.job]) : ''}${esc(jobDef?.name || '')}</small>` : `<small class="soft">${met ? 'Aún sin reclutar' : 'Por conocer'}</small>`}</h4>
             <p>${st.recruited ? esc(jobDef?.desc || npc.story) : met ? `Pide: ${Object.entries(npc.request).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(' · ')}` : `Te espera en ${esc(ISLANDS[npc.island].name)}.`}</p>
             <div class="job-btns">${npc.jobs.map(j => `<button class="job-btn ${st.recruited && (st.job || npc.job) === j ? 'active' : ''}" data-act="village-job" data-npc="${npc.id}" data-job="${j}" ${st.recruited ? '' : 'disabled'}>${icon(JOB_ICON[j])}${esc(JOBS[j].name)}</button>`).join('')}</div>
           </div>
@@ -758,7 +806,7 @@ export class UI {
           </div>
           <div class="grid-card"><h4>${icon('box')} Almacén del campamento</h4>
             <p>Los aldeanos depositan su producción cada 4 h de juego. Capacidad: ${capS} espacios (12 base + 8 por baúl).</p>
-            <div class="store-grid">${storeIds.length ? storeIds.map(id => `<span class="store-chip">${iconCanvasHTML(id)}${esc(ITEMS[id].name)} <b>×${S.store[id]}</b></span>`).join('') : '<span style="font-size:12px;color:#9fbcc8;font-weight:700">Todavía no hay nada guardado.</span>'}</div>
+            <div class="store-grid">${storeIds.length ? storeIds.map(id => `<span class="store-chip">${iconCanvasHTML(id)}${esc(ITEMS[id].name)} <b>×${S.store[id]}</b></span>`).join('') : '<span class="empty-note">Todavía no hay nada guardado.</span>'}</div>
           </div>
         </div>
         <h3 class="section-title" style="margin-top:16px">Hitos del náufrago <small>${esc(isl.name)} · día ${d.day}</small></h3>
@@ -776,7 +824,7 @@ export class UI {
           <button class="btn ${g.ready && !g.done ? 'primary' : 'ghost'}" data-act="goal-go" data-goal="${g.key}" ${g.ready && !g.done ? '' : 'disabled'}>${g.done ? `${icon('check')} ` : ''}${esc(btnLabel)}</button>
         </div>`;
       }).join('');
-      body = `<p style="margin:0 0 13px;font-size:13px;color:#c7d9e0;font-weight:600">Tres caminos para cerrar tu historia en el archipiélago. Puedes completar los tres en la misma partida: los objetos y la aldea siguen siendo tuyos después de cada final.</p><div class="goals-grid">${cards}</div>`;
+      body = `<p class="paper-lead">Tres caminos para cerrar tu historia en el archipiélago. Puedes completar los tres en la misma partida: los objetos y la aldea siguen siendo tuyos después de cada final.</p><div class="goals-grid">${cards}</div>`;
     }
     return this.header('Cuaderno de bitácora', `Día ${d.day} · ${esc(islName(S))} · ${fmtTime(S.time)}`, 'i-book') + `<div class="modal-body">${tabHtml}${body}</div>`;
   }

@@ -7,14 +7,7 @@ import { HERO_LOOK } from './icons.js';
 import { NPCS } from './data_content.js';
 import { hash2, clamp } from './utils.js';
 import { getWeather, getDayInfo, getPower, getCropInfo, nightAmount, knowledgeProgress } from './state.js';
-
-const TILE_COLORS = {
-  [T.DEEP]: '#0a3654', [T.WATER]: '#0e4a6b', [T.SHALLOW]: '#238391',
-  [T.SAND]: '#e2c07c', [T.GRASS]: '#57a35a', [T.JUNGLE]: '#3e884e',
-  [T.DRY]: '#b89f5e', [T.HIGHLAND]: '#99997d', [T.ROCK]: '#74828a',
-  [T.PATH]: '#c7a268', [T.CAVE_FLOOR]: '#394854', [T.CAVE_WALL]: '#121c27',
-  [T.CAVE_WATER]: '#1f5a78',
-};
+import { drawTerrain } from './terrain.js';
 
 export class Renderer {
   constructor(game) {
@@ -51,7 +44,7 @@ export class Renderer {
     const ctx = this.ctx, W = this.W, H = this.H, dpr = this.dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#0a3654';
+    ctx.fillStyle = '#0d3744';
     ctx.fillRect(0, 0, W, H);
     if (!S || !world) return;
 
@@ -83,7 +76,7 @@ export class Renderer {
     const x1 = Math.min(world.w - 1, Math.ceil((camX + viewW / 2) / T_) + 1);
     const y1 = Math.min(world.h - 1, Math.ceil((camY + viewH / 2) / T_) + 2);
 
-    this.drawTiles(ctx, world, x0, y0, x1, y1, now);
+    drawTerrain(ctx, world, x0, y0, x1, y1, now);
     this.drawTargetRing(ctx, R, now);
     this.drawEntities(ctx, world, S, R, g, x0, y0, x1, y1, now);
     this.drawPlacement(ctx, R, S, world, now);
