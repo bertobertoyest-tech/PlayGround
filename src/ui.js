@@ -33,15 +33,23 @@ const FRAGMENT_INFO = [
   ['wreck_06', 'Pecio de Faro', 'Isla Faro'],
 ];
 const POI_ISLAND = { diary_01: 'major_00', diary_02: 'major_00', diary_03: 'major_01', diary_04: 'major_02', diary_05: 'major_03', diary_06: 'major_04', diary_07: 'major_05' };
-const JOB_ICON = { recolector: '🪓', aguador: '🪣', pescador: '🎣', cocinero: '🍳', explorador: '🧭', artesano: '🪚' };
-const EMOJI = { drop: '💧', boat: '⛵', heart: '❤️', bolt: '⚡', sun: '☀️', fire: '🔥' };
+const JOB_ICON = { recolector: 'axe', aguador: 'bucket', pescador: 'fish', cocinero: 'pan', explorador: 'compass', artesano: 'saw' };
+const ICON_ALIAS = { plank: 'box', battery: 'bolt', bulb: 'knowledge' };
+const LEGACY_ICONS = {
+  '⚠️': 'warning', '⚠': 'warning', '📂': 'box', '🧭': 'compass', '💾': 'save', '🚫': 'warning',
+  '🧠': 'knowledge', '🎯': 'target', '🛠️': 'craft', '🛠': 'craft', '🌅': 'sunrise', '📦': 'box',
+  '⛈️': 'storm', '⛈': 'storm', '🌧️': 'rain', '🌧': 'rain', '🌤️': 'heat', '🌤': 'heat',
+  '💧': 'water', '🍖': 'food', '⚡': 'bolt', '❄️': 'temp', '❄': 'temp', '❤️': 'heart', '❤': 'heart',
+  '🤒': 'warning', '🌊': 'water', '🔥': 'fire', '⛏️': 'hammer', '⛏': 'hammer', '📓': 'book',
+  '🗺️': 'map', '🗺': 'map', '📡': 'radio', '🌱': 'grow', '🌾': 'grow', '☀️': 'sun', '☀': 'sun',
+  '⛵': 'boat', '✅': 'check', '🤝': 'hand', '🔒': 'lock', '🔨': 'hammer', '🎣': 'fish', '✋': 'hand',
+  '💡': 'info', '🖱️': 'tap', '🖱': 'tap', '🏘️': 'village', '🏘': 'village', '💀': 'skull', '🌙': 'moon', '✦': 'info',
+};
+function iconName(name) { return LEGACY_ICONS[name] || ICON_ALIAS[name] || name || 'info'; }
+function icon(name, cls = '') { return `<svg class="ui-ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${iconName(name)}"/></svg>`; }
 
 function iconCanvasHTML(id) { return `<canvas width="32" height="32" data-icon="${esc(id)}"></canvas>`; }
 function portraitCanvasHTML(key) { return `<canvas width="32" height="32" data-portrait="${esc(key)}"></canvas>`; }
-function recovery(ts) {
-  const d = new Date(ts);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
 function costChips(S, cost) {
   return Object.entries(cost).map(([id, n]) => {
     const have = St.invCount(S, id), ok = have >= n, def = ITEMS[id];
@@ -118,12 +126,12 @@ export class UI {
   // -------------------------------------------------------------------------
   // Toasts, banner de llegada, fundido
   // -------------------------------------------------------------------------
-  toast(text, kind = 'info', ico = '✦', ms = 3400) {
+  toast(text, kind = 'info', ico = 'info', ms = 3400) {
     if (!this.toastsEl) return;
     while (this.toastsEl.children.length >= 4) this.toastsEl.firstElementChild.remove();
     const el = document.createElement('div');
     el.className = `toast ${kind}`;
-    el.innerHTML = `<span class="t-ico">${esc(ico)}</span><span>${text}</span>`;
+    el.innerHTML = `<span class="t-ico">${icon(ico)}</span><span>${text}</span>`;
     this.toastsEl.appendChild(el);
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, ms);
   }
@@ -211,7 +219,9 @@ export class UI {
       $('hud-day').textContent = `Día ${d.day} · ${d.season}`;
       $('hud-weather').textContent = w.label;
       $('hud-temp').textContent = `${w.temp} °C · ${tide.name}`;
-      $('clock-icon').textContent = d.night > 0.55 ? '🌙' : w.icon;
+      const isNight = d.night > 0.55;
+      $('clock-icon').innerHTML = icon(isNight ? 'moon' : (w.icon || 'sun'));
+      $('clock-icon').classList.toggle('night', isNight);
       $('vitals').innerHTML = vitalsHtml;
       $('status-chips').innerHTML = chips.slice(0, 5).map(c => `<span class="status-chip ${c.cls}">${esc(c.text)}</span>`).join('');
       $('objective-list').innerHTML = objHtml;
@@ -344,14 +354,14 @@ export class UI {
         ${maxDur ? `<div class="dur-bar"><div class="dur-fill" style="width:${Math.round(clamp(dur / maxDur * 100, 0, 100))}%"></div></div>` : ''}
         <div class="detail-actions">
           ${useLabel ? `<button class="btn primary small" data-act="inv-use" data-id="${sel}">${esc(useLabel)}</button>` : ''}
-          ${isTool ? `<button class="btn ghost small" data-act="inv-tool" data-id="${sel}">${S.selected === sel ? '✓ En la mano' : 'Seleccionar herramienta'}</button>` : ''}
-          <button class="btn ghost small" data-act="inv-hotbar" data-id="${sel}">${inHb ? 'Quitar de acceso rápido' : '★ Añadir a acceso rápido'}</button>
+          ${isTool ? `<button class="btn ghost small" data-act="inv-tool" data-id="${sel}">${S.selected === sel ? `${icon('check')} En la mano` : 'Seleccionar herramienta'}</button>` : ''}
+          <button class="btn ghost small" data-act="inv-hotbar" data-id="${sel}">${inHb ? 'Quitar de acceso rápido' : `${icon('star')} Añadir a acceso rápido`}</button>
           <button class="btn ghost small" data-act="store-put" data-id="${sel}" ${canStore ? '' : 'disabled'}>Guardar 1 en almacén</button>
           <button class="btn ghost small" data-act="inv-drop" data-id="${sel}">Tirar 1</button>
         </div>
       </div>`;
     } else {
-      detail = `<div class="panel-inset item-detail"><div class="empty-detail"><div class="big-emoji">🎒</div>Tu mochila está vacía.<br>Recolecta recursos con el botón de acción.</div></div>`;
+      detail = `<div class="panel-inset item-detail"><div class="empty-detail"><div class="empty-art">${icon('bag')}</div><b>Tu mochila está vacía</b><span>Recolecta recursos con el botón de acción.</span></div></div>`;
     }
     const storeIds = Object.keys(S.store).filter(id => S.store[id] > 0 && ITEMS[id]);
     const capS = St.storeCapacity(S);
@@ -391,7 +401,7 @@ export class UI {
   // ------------------------------ Fabricación ------------------------------
   mCraft(m) {
     const S = this.game.S, near = this.game.getStationsNear();
-    const tabList = [{ id: 'todas', label: 'Todas', icon: '✦' }, ...Object.entries(STATIONS).map(([id, s]) => ({ id, label: s.name, icon: s.icon }))];
+    const tabList = [{ id: 'todas', label: 'Todas', icon: 'grid' }, ...Object.entries(STATIONS).map(([id, s]) => ({ id, label: s.name, icon: s.icon }))];
     if (!m.tab) m.tab = 'todas';
     const visible = Object.entries(RECIPES).filter(([, r]) => m.tab === 'todas' || r.station === m.tab)
       .sort((a, b) => {
@@ -403,7 +413,7 @@ export class UI {
     }
     const tabs = `<div class="tabs craft-tabs">${tabList.map(t => {
       const dot = t.id === 'todas' || t.id === 'mano' ? '' : `<span class="tab-dot ${near.has(t.id) ? 'ok' : 'off'}"></span>`;
-      return `<button class="tab ${m.tab === t.id ? 'active' : ''}" data-act="craft-tab" data-tab="${t.id}">${dot}${t.icon} ${esc(t.label)}</button>`;
+      return `<button class="tab ${m.tab === t.id ? 'active' : ''}" data-act="craft-tab" data-tab="${t.id}">${dot}${icon(t.icon)}<span>${esc(t.label)}</span></button>`;
     }).join('')}</div>`;
     const list = visible.map(([id, r]) => {
       const c = St.canCraftRecipe(S, id, near);
@@ -420,7 +430,7 @@ export class UI {
       const outId = Object.keys(r.out)[0], outDef = ITEMS[outId], station = STATIONS[r.station];
       const stationOk = r.station === 'mano' || near.has(r.station);
       detail = `<div class="craft-detail">
-        <div class="craft-hero"><div class="big-ico">${iconCanvasHTML(outId)}</div><div><h3>${esc(r.name)}</h3><span>${station.icon} ${esc(station.name)}${r.station === 'mano' ? '' : stationOk ? ' · cerca de ti' : ' · lejos'}</span></div></div>
+        <div class="craft-hero"><div class="big-ico">${iconCanvasHTML(outId)}</div><div><h3>${esc(r.name)}</h3><span>${icon(station.icon)} ${esc(station.name)}${r.station === 'mano' ? '' : stationOk ? ' · cerca de ti' : ' · lejos'}</span></div></div>
         <p>${esc(outDef?.desc || '')}</p>
         <div class="craft-note">${esc(r.note || '')}</div>
         <div class="craft-output">Produce: ${iconCanvasHTML(outId)} ${esc(outDef?.name || outId)} ×${r.out[outId]}${r.time ? ` · ${r.time} s` : ''}</div>
@@ -429,7 +439,7 @@ export class UI {
         <button class="btn primary" data-act="craft-do" data-id="${m.recipe}" ${c.ok ? '' : 'disabled'}>${c.ok ? 'Fabricar' : (stationOk ? 'Faltan materiales' : 'Estación demasiado lejos')}</button>
       </div>`;
     } else {
-      detail = `<div class="craft-detail"><div class="craft-unavailable"><div class="big-emoji">🛠️</div>No hay recetas en esta estación.</div></div>`;
+      detail = `<div class="craft-detail"><div class="craft-unavailable"><div class="empty-art">${icon('craft')}</div>No hay recetas en esta estación.</div></div>`;
     }
     return this.header('Fabricar', 'Crea herramientas, comida y materiales en las estaciones del campamento', 'i-craft') + `
       <div class="modal-body">${tabs}<div class="craft-layout"><div class="recipe-list">${list || '<div class="craft-unavailable">Sin recetas.</div>'}</div>${detail}</div></div>`;
@@ -445,7 +455,7 @@ export class UI {
       const afford = St.canAfford(S, def.cost);
       const costs = Object.entries(def.cost).map(([k, n]) => `<span class="cost-chip ${St.invCount(S, k) >= n ? '' : 'missing'}">${iconCanvasHTML(k)}${esc(ITEMS[k]?.name || k)} ${St.invCount(S, k)}/${n}</span>`).join('');
       return `<div class="build-card ${locked ? 'locked' : ''}">
-        <div class="build-preview"><canvas width="96" height="96" data-build-preview="${type}"></canvas>${locked ? `<div class="build-lock"><span>🔒</span><span>${esc(lock.label)}</span></div>` : ''}</div>
+        <div class="build-preview"><canvas width="96" height="96" data-build-preview="${type}"></canvas>${locked ? `<div class="build-lock"><span class="lock-badge">${icon('lock')}</span><span>${esc(lock.label)}</span></div>` : ''}</div>
         <div class="build-info"><h4>${esc(def.name)} <small>${def.size[0]}×${def.size[1]}</small></h4><p>${esc(def.desc)}</p>
           <div class="build-costs">${costs}</div>
           <button class="btn primary small" data-act="build-choose" data-type="${type}" ${(!afford || locked) ? 'disabled' : ''}>${locked ? 'Bloqueado' : afford ? 'Construir' : 'Faltan materiales'}</button>
@@ -454,7 +464,7 @@ export class UI {
     }).join('');
     return this.header('Construir', 'Levanta tu asentamiento: toca una estructura para colocarla', 'i-build') + `
       <div class="modal-body"><div class="build-grid">${cards}</div>
-      <div class="build-tip"><span>💡</span><span>Al elegir una estructura entrarás en <b>modo colocación</b>: toca el terreno para mover la vista previa y pulsa <b>Colocar</b> (o <kbd>Enter</kbd>). <kbd>Esc</kbd> cancela.</span></div></div>`;
+      <div class="build-tip"><span class="tip-ico">${icon('info')}</span><span>Al elegir una estructura entrarás en <b>modo colocación</b>: toca el terreno para mover la vista previa y pulsa <b>Colocar</b> (o <kbd>Enter</kbd>). <kbd>Esc</kbd> cancela.</span></div></div>`;
   }
 
   // ------------------------------ Carta náutica ----------------------------
@@ -488,7 +498,7 @@ export class UI {
     else if (!boatOk) note = `El velero del desembarco está destrozado. Repáralo con ${Object.entries(St.BOAT_COST).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(', ')}.`;
     else if (!waterOk) note = `Necesitas ${needWater} aguas seguras para esta travesía (tienes ${haveWater}).`;
     else note = `Viento favorable. La travesía consumirá ${needWater} aguas seguras y unas ${Math.round(sectors * 2)} h de navegación.`;
-    const boatReq = `<div class="travel-req ${boatOk ? '' : 'missing'}"><span class="tr-ico">⛵</span><span>Velero reparado</span><span>${boatOk ? '✓ Listo' : '✗ Averiado'}</span></div>`;
+    const boatReq = `<div class="travel-req ${boatOk ? '' : 'missing'}"><span class="tr-ico">${icon('boat')}</span><span>Velero reparado</span><span>${boatOk ? '✓ Listo' : '✗ Averiado'}</span></div>`;
     const waterReq = same ? '' : `<div class="travel-req ${waterOk ? '' : 'missing'}"><span class="tr-ico">${iconCanvasHTML('fresh_water')}</span><span>Agua segura para la travesía</span><span>${haveWater}/${needWater}</span></div>`;
     const boatCost = Object.entries(St.BOAT_COST).map(([k, n]) => `<span class="cost-chip ${St.invCount(S, k) >= n ? '' : 'missing'}">${iconCanvasHTML(k)}${esc(ITEMS[k].name)} ${St.invCount(S, k)}/${n}</span>`).join('');
     const repairBtn = !boatOk ? `<button class="btn ghost" data-act="travel-repair" ${St.canAfford(S, St.BOAT_COST) ? '' : 'disabled'}>${St.canAfford(S, St.BOAT_COST) ? 'Reparar el velero' : 'Faltan materiales para el velero'}</button><div class="build-costs" style="margin-top:8px;justify-content:center">${boatCost}</div>` : '';
@@ -496,7 +506,7 @@ export class UI {
     <div class="modal-body"><div class="map-layout">
       <div>
         <div class="chart-wrap"><canvas id="chart-canvas" width="880" height="550"></canvas></div>
-        <div class="chart-legend"><span><i style="background:#ffd166"></i>Tu isla</span><span><i style="background:#57e0d0"></i>Red de observación</span><span><i style="background:#ff9cc8"></i>Supervivientes</span><span><i style="background:#41576b"></i>Sin descubrir</span><span>🖱️ Toca un punto de la carta</span></div>
+        <div class="chart-legend"><span><i style="background:#ffd166"></i>Tu isla</span><span><i style="background:#57e0d0"></i>Red de observación</span><span><i style="background:#ff9cc8"></i>Supervivientes</span><span><i style="background:#41576b"></i>Sin descubrir</span><span class="legend-tap">${icon('tap')} Toca un punto de la carta</span></div>
         <div class="island-chips">${chips}</div>
       </div>
       <div class="travel-card">
@@ -510,7 +520,7 @@ export class UI {
           <div class="travel-fact"><span>Habitantes</span><b>${visited ? npcCount : '?'}</b></div>
           <div class="travel-fact"><span>Marea actual</span><b>${esc(St.getTide(S).name)}</b></div>
         </div>
-        <div class="travel-reqs">${boatReq}${waterReq}<div class="travel-req"><span class="tr-ico">🧭</span><span>Rumbo</span><span>${same ? '—' : visited ? 'Conocido' : 'Por descubrir'}</span></div></div>
+        <div class="travel-reqs">${boatReq}${waterReq}<div class="travel-req"><span class="tr-ico">${icon('compass')}</span><span>Rumbo</span><span>${same ? '—' : visited ? 'Conocido' : 'Por descubrir'}</span></div></div>
         <div class="travel-note">${esc(note)}</div>
         <button class="btn primary" data-act="travel-go" data-id="${sel.id}" ${canSail ? '' : 'disabled'}>${same ? 'Ya estás en esta isla' : `Zarpar a ${visited ? sel.name : 'lo desconocido'}`}</button>
         ${repairBtn}
@@ -658,25 +668,25 @@ export class UI {
     const anyReady = Object.values(goals).some(g => g.ready && !g.done);
     const doneGoals = Object.values(goals).filter(g => g.done).length;
     const tabs = [
-      ['diarios', `📓 Diarios`, `${cluesFound}/8`],
-      ['radio', `📡 Radio`, `${S.radio}/5`],
-      ['conocimiento', `🧠 Conocimiento`, `${unlockedKnow}/6`],
-      ['aldea', `🏘️ Aldea`, `${St.myResidents(S)}`],
-      ['metas', `🎯 Metas`, `${doneGoals}/3`, anyReady],
+      ['diarios', 'Diarios', `${cluesFound}/8`, 'book'],
+      ['radio', 'Radio', `${S.radio}/5`, 'radio'],
+      ['conocimiento', 'Conocimiento', `${unlockedKnow}/6`, 'knowledge'],
+      ['aldea', 'Aldea', `${St.myResidents(S)}`, 'village'],
+      ['metas', 'Metas', `${doneGoals}/3`, 'target', anyReady],
     ];
     if (!m.tab) m.tab = 'diarios';
-    const tabHtml = `<div class="tabs">${tabs.map(([id, label, cnt, dot]) => `<button class="tab ${m.tab === id ? 'active' : ''}" data-act="journal-tab" data-tab="${id}">${dot ? '<span class="tab-dot"></span>' : ''}${label}<span class="tab-count">${cnt}</span></button>`).join('')}</div>`;
+    const tabHtml = `<div class="tabs">${tabs.map(([id, label, cnt, ic, dot]) => `<button class="tab ${m.tab === id ? 'active' : ''}" data-act="journal-tab" data-tab="${id}">${dot ? '<span class="tab-dot"></span>' : ''}${icon(ic)}<span>${label}</span><span class="tab-count">${cnt}</span></button>`).join('')}</div>`;
     let body = '';
     const clueList = Object.values(CLUES);
     if (m.tab === 'diarios') {
       if (!m.clue) m.clue = clueList.find(c => S.clues[c.id])?.id || 'c1';
-      const found = clueList.map((c, i) => `<button class="clue-btn ${S.clues[c.id] ? '' : 'locked'} ${m.clue === c.id ? 'active' : ''}" data-act="clue-select" data-id="${c.id}"><span class="clue-num">${S.clues[c.id] ? pad2(i + 1) : '🔒'}</span><span class="clue-meta"><b>${S.clues[c.id] ? esc(c.title) : 'Página sin descubrir'}</b><small>${S.clues[c.id] ? `${esc(c.author)} · ${esc(c.date)}` : 'Diario de campo'}</small></span></button>`).join('');
+      const found = clueList.map((c, i) => `<button class="clue-btn ${S.clues[c.id] ? '' : 'locked'} ${m.clue === c.id ? 'active' : ''}" data-act="clue-select" data-id="${c.id}"><span class="clue-num">${S.clues[c.id] ? pad2(i + 1) : icon('lock')}</span><span class="clue-meta"><b>${S.clues[c.id] ? esc(c.title) : 'Página sin descubrir'}</b><small>${S.clues[c.id] ? `${esc(c.author)} · ${esc(c.date)}` : 'Diario de campo'}</small></span></button>`).join('');
       let paper;
       const sel = CLUES[m.clue];
       if (sel && S.clues[sel.id]) {
         paper = `<div class="clue-paper"><div class="paper-kicker">Diario de campo · ${esc(sel.date)}</div><h3>${esc(sel.title)}</h3><div class="paper-by">Escrito por ${esc(sel.author)}</div><div class="paper-text">${esc(sel.text)}</div><span class="paper-stamp">NÁUFRAGO</span></div>`;
       } else {
-        paper = `<div class="clue-paper locked"><div class="big-emoji">🔒</div><b>Página en blanco</b><p>${esc(CLUE_HINTS[m.clue] || 'Explora el archipiélago para encontrar este diario.')}</p></div>`;
+        paper = `<div class="clue-paper locked"><div class="empty-art">${icon('lock')}</div><b>Página en blanco</b><p>${esc(CLUE_HINTS[m.clue] || 'Explora el archipiélago para encontrar este diario.')}</p></div>`;
       }
       const frags = FRAGMENT_INFO.map(([pid, name, island]) => `<div class="milestone ${S.fragments[pid] ? 'done' : ''}"><span class="ms-check">${S.fragments[pid] ? '✓' : ''}</span><span>${esc(name)} <small style="opacity:.7">· ${esc(island)}</small></span></div>`).join('');
       const fragCount = FRAGMENT_INFO.filter(([pid]) => S.fragments[pid]).length;
@@ -684,23 +694,23 @@ export class UI {
     } else if (m.tab === 'radio') {
       if (!m.radioSel) m.radioSel = 0;
       const repairs = St.STATION_POIS.filter(id => S.poi[id]?.repaired).length + (S.poi.tower_01?.repaired ? 1 : 0) + (S.poi.buoy_01?.repaired ? 1 : 0);
-      const list = RADIO_SIGNALS.map((sig, i) => `<button class="clue-btn ${i < S.radio ? '' : 'locked'} ${m.radioSel === i ? 'active' : ''}" data-act="radio-select" data-i="${i}"><span class="clue-num">${i < S.radio ? pad2(i + 1) : '🔒'}</span><span class="clue-meta"><b>${i < S.radio ? `${esc(sig.freq)} · ${esc(sig.title)}` : 'Frecuencia desconocida'}</b><small>${i < S.radio ? 'Señal recuperada' : 'Pertenece a la red de observación'}</small></span></button>`).join('');
+      const list = RADIO_SIGNALS.map((sig, i) => `<button class="clue-btn ${i < S.radio ? '' : 'locked'} ${m.radioSel === i ? 'active' : ''}" data-act="radio-select" data-i="${i}"><span class="clue-num">${i < S.radio ? pad2(i + 1) : icon('lock')}</span><span class="clue-meta"><b>${i < S.radio ? `${esc(sig.freq)} · ${esc(sig.title)}` : 'Frecuencia desconocida'}</b><small>${i < S.radio ? 'Señal recuperada' : 'Pertenece a la red de observación'}</small></span></button>`).join('');
       const sel = RADIO_SIGNALS[m.radioSel];
       const unlocked = m.radioSel < S.radio;
       const paper = unlocked
         ? `<div class="clue-paper"><div class="paper-kicker">Señal de radio · ${esc(sel.freq)}</div><h3>${esc(sel.title)}</h3><div class="paper-by">Transmisión automática del observatorio</div><div class="paper-text">${esc(sel.text)}</div><span class="paper-stamp">${esc(sel.freq)}</span></div>`
-        : `<div class="clue-paper locked"><div class="big-emoji">📡</div><b>Sin sintonía</b><p>Repara las estaciones, la torre y la boya para reconstruir la red. Cada pieza activa una señal distinta (${S.radio}/${RADIO_SIGNALS.length} sintonizadas · ${repairs}/5 piezas activas).</p></div>`;
+        : `<div class="clue-paper locked"><div class="empty-art">${icon('radio')}</div><b>Sin sintonía</b><p>Repara las estaciones, la torre y la boya para reconstruir la red. Cada pieza activa una señal distinta (${S.radio}/${RADIO_SIGNALS.length} sintonizadas · ${repairs}/5 piezas activas).</p></div>`;
       body = `<div class="journal-layout"><div class="clue-list">${list}</div><div>${paper}</div></div>`;
     } else if (m.tab === 'conocimiento') {
       const cards = Object.values(KNOWLEDGE).map(def => {
         const kp = St.knowledgeProgress(S, def.id);
         const pips = Array.from({ length: def.threshold }, (_, i) => `<span class="pip ${i < kp.count ? 'on' : ''}"></span>`).join('');
         return `<div class="knowledge-card ${kp.unlocked ? 'unlocked' : 'locked'}">
-          <div class="knowledge-head"><span class="knowledge-ico">${def.icon}</span><div><h4>${esc(def.name)}</h4><small>${esc(def.branch)}</small></div><span class="k-status">${kp.unlocked ? '✓ DESBLOQUEADO' : `${kp.count}/${kp.threshold} EVIDENCIAS`}</span></div>
+          <div class="knowledge-head"><span class="knowledge-ico">${icon(def.icon)}</span><div><h4>${esc(def.name)}</h4><small>${esc(def.branch)}</small></div><span class="k-status">${kp.unlocked ? '✓ DESBLOQUEADO' : `${kp.count}/${kp.threshold} EVIDENCIAS`}</span></div>
           <div class="pips">${pips}</div>
           <p class="k-hint">${esc(def.hint)}</p>
           <p>${kp.evidence.length ? 'Evidencias: ' + kp.evidence.map(e => esc(e.replace(/_/g, ' '))).join(' · ') : 'Aún no has registrado ninguna evidencia de esta rama.'}</p>
-          <div class="k-bonus">${kp.unlocked ? '✓ ' : '🔒 '}${esc(def.bonus)}</div>
+          <div class="k-bonus">${kp.unlocked ? `${icon('check')} ` : `${icon('lock')} `}${esc(def.bonus)}</div>
         </div>`;
       }).join('');
       body = `<p style="margin:0 0 12px;font-size:13px;color:#c7d9e0;font-weight:600">Cada rama se desbloquea reuniendo evidencias únicas mientras juegas. Las ramas desbloqueadas aplican mejoras permanentes a tu supervivencia.</p><div class="knowledge-grid">${cards}</div>`;
@@ -717,9 +727,9 @@ export class UI {
         return `<div class="resident-card ${st.recruited ? 'recruited' : ''}">
           <div class="resident-avatar">${portraitCanvasHTML(npc.id)}</div>
           <div class="resident-info">
-            <h4>${esc(npc.name)} ${st.recruited ? `<small>${JOB_ICON[st.job] || ''} ${esc(jobDef?.name || '')}</small>` : `<small style="color:#9fbcc8">${met ? 'Aún sin reclutar' : 'Por conocer'}</small>`}</h4>
+            <h4>${esc(npc.name)} ${st.recruited ? `<small>${JOB_ICON[st.job] ? icon(JOB_ICON[st.job]) : ''}${esc(jobDef?.name || '')}</small>` : `<small style="color:#9fbcc8">${met ? 'Aún sin reclutar' : 'Por conocer'}</small>`}</h4>
             <p>${st.recruited ? esc(jobDef?.desc || npc.story) : met ? `Pide: ${Object.entries(npc.request).map(([k, n]) => `${n} ${ITEMS[k].name.toLowerCase()}`).join(' · ')}` : `Te espera en ${esc(ISLANDS[npc.island].name)}.`}</p>
-            <div class="job-btns">${npc.jobs.map(j => `<button class="job-btn ${st.recruited && (st.job || npc.job) === j ? 'active' : ''}" data-act="village-job" data-npc="${npc.id}" data-job="${j}" ${st.recruited ? '' : 'disabled'}>${JOB_ICON[j]} ${esc(JOBS[j].name)}</button>`).join('')}</div>
+            <div class="job-btns">${npc.jobs.map(j => `<button class="job-btn ${st.recruited && (st.job || npc.job) === j ? 'active' : ''}" data-act="village-job" data-npc="${npc.id}" data-job="${j}" ${st.recruited ? '' : 'disabled'}>${icon(JOB_ICON[j])}${esc(JOBS[j].name)}</button>`).join('')}</div>
           </div>
         </div>`;
       }).join('');
@@ -740,13 +750,13 @@ export class UI {
         </div>
         <div class="resident-grid">${residents}</div>
         <div class="village-bottom">
-          <div class="grid-card"><h4>⚡ Red eléctrica del campamento</h4>
+          <div class="grid-card"><h4>${icon('bolt')} Red eléctrica del campamento</h4>
             <p>Los paneles solares generan hasta 80 W por unidad según la luz del día. Las lámparas consumen 20 W cada una por la noche y necesitan una batería con carga.</p>
             <div class="grid-meter"><i style="width:${power.cap ? Math.round(power.wh / power.cap * 100) : 0}%"></i></div>
             <p><b>Generación:</b> ${power.solarW} W · <b>Consumo nocturno:</b> ${power.lampW} W · <b>Batería:</b> ${Math.round(power.wh)}/${power.cap} Wh · <b>Estado:</b> ${power.powered ? 'lámparas encendidas' : (power.lamps ? 'lámparas sin energía' : 'sin lámparas')}</p>
             <button class="btn ghost small" data-act="grid-check">Revisar la red</button>
           </div>
-          <div class="grid-card"><h4>📦 Almacén del campamento</h4>
+          <div class="grid-card"><h4>${icon('box')} Almacén del campamento</h4>
             <p>Los aldeanos depositan su producción cada 4 h de juego. Capacidad: ${capS} espacios (12 base + 8 por baúl).</p>
             <div class="store-grid">${storeIds.length ? storeIds.map(id => `<span class="store-chip">${iconCanvasHTML(id)}${esc(ITEMS[id].name)} <b>×${S.store[id]}</b></span>`).join('') : '<span style="font-size:12px;color:#9fbcc8;font-weight:700">Todavía no hay nada guardado.</span>'}</div>
           </div>
@@ -760,10 +770,10 @@ export class UI {
         const btnLabel = g.done ? 'Final completado' : g.ready ? def.final : `Requisitos pendientes (${g.progress}/${g.total})`;
         return `<div class="goal-card ${g.done ? 'complete' : g.ready ? 'ready' : ''}">
           ${g.done ? '<span class="goal-done-badge">COMPLETADA</span>' : ''}
-          <div class="goal-ico">${def.icon}</div><h3>${esc(def.name)}</h3><p>${esc(def.desc)}</p>
+          <div class="goal-ico">${icon(def.icon)}</div><h3>${esc(def.name)}</h3><p>${esc(def.desc)}</p>
           <div class="goal-reqs">${reqs}</div>
           <div class="goal-reward">${esc(def.reward)}</div>
-          <button class="btn ${g.ready && !g.done ? 'primary' : 'ghost'}" data-act="goal-go" data-goal="${g.key}" ${g.ready && !g.done ? '' : 'disabled'}>${g.done ? '✓ ' : ''}${esc(btnLabel)}</button>
+          <button class="btn ${g.ready && !g.done ? 'primary' : 'ghost'}" data-act="goal-go" data-goal="${g.key}" ${g.ready && !g.done ? '' : 'disabled'}>${g.done ? `${icon('check')} ` : ''}${esc(btnLabel)}</button>
         </div>`;
       }).join('');
       body = `<p style="margin:0 0 13px;font-size:13px;color:#c7d9e0;font-weight:600">Tres caminos para cerrar tu historia en el archipiélago. Puedes completar los tres en la misma partida: los objetos y la aldea siguen siendo tuyos después de cada final.</p><div class="goals-grid">${cards}</div>`;
@@ -782,14 +792,14 @@ export class UI {
       const job = st.job || npc.job;
       const line = justRecruited ? npc.thanks : npc.lines[Math.floor(S.time / 53) % npc.lines.length];
       right += `<div class="npc-dialogue"><p>“${esc(line)}”</p></div>`;
-      right += '<div class="npc-recruited-banner">✓ Vive en tu aldea y trabaja para la comunidad.</div>';
-      right += `<div class="npc-jobs">${npc.jobs.map(j => `<button class="npc-job-option ${job === j ? 'active' : ''}" data-act="npc-job" data-npc="${npc.id}" data-job="${j}"><span class="job-emoji">${JOB_ICON[j]}</span><span><b>${esc(JOBS[j].name)}</b><small>${esc(JOBS[j].desc)}</small></span><span class="job-check">${job === j ? '✓' : ''}</span></button>`).join('')}</div>`;
+      right += `<div class="npc-recruited-banner">${icon('check')} Vive en tu aldea y trabaja para la comunidad.</div>`;
+      right += `<div class="npc-jobs">${npc.jobs.map(j => `<button class="npc-job-option ${job === j ? 'active' : ''}" data-act="npc-job" data-npc="${npc.id}" data-job="${j}"><span class="job-emoji">${icon(JOB_ICON[j])}</span><span><b>${esc(JOBS[j].name)}</b><small>${esc(JOBS[j].desc)}</small></span><span class="job-check">${job === j ? '✓' : ''}</span></button>`).join('')}</div>`;
     } else {
       right += `<div class="npc-dialogue"><p>“${esc(npc.ask)}”</p></div>`;
       right += `<p class="npc-story">${esc(npc.story)}</p>`;
       const afford = St.canAfford(S, npc.request);
       right += `<div class="npc-request"><h4>Petición para unirse a la aldea</h4><div class="costs">${costChips(S, npc.request)}</div><button class="btn primary" data-act="npc-give" data-npc="${npc.id}" ${afford ? '' : 'disabled'}>${afford ? 'Entregar y reclutar' : 'Faltan materiales'}</button></div>`;
-      right += `<div class="npc-jobs">${npc.jobs.map(j => `<div class="npc-job-option"><span class="job-emoji">${JOB_ICON[j]}</span><span><b>${esc(JOBS[j].name)}</b><small>${esc(JOBS[j].desc)}</small></span></div>`).join('')}</div>`;
+      right += `<div class="npc-jobs">${npc.jobs.map(j => `<div class="npc-job-option"><span class="job-emoji">${icon(JOB_ICON[j])}</span><span><b>${esc(JOBS[j].name)}</b><small>${esc(JOBS[j].desc)}</small></span></div>`).join('')}</div>`;
     }
     return this.header('Superviviente', `${isl.name} · ${npc.role}`, 'i-smile') + `<div class="modal-body"><div class="npc-layout">
       <div class="npc-profile"><div class="npc-portrait">${portraitCanvasHTML(npc.id)}</div><h3>${esc(npc.name)}</h3><div class="npc-role">${esc(npc.role)}</div><div class="npc-origin">${esc(isl.name)}</div></div>
@@ -831,7 +841,7 @@ export class UI {
         const clues = Object.keys(d.clues || {}).filter(k => d.clues[k]).length;
         const res = Object.values(d.npcs || {}).filter(n => n.recruited).length + 1;
         title = `Día ${day} · ${isl.name}`;
-        meta = `${fmtDate(s.ts)} (${recovery(s.ts)}) · ${res} habitantes · ${clues}/8 diarios · ${(d.buildings || []).length} construcciones`;
+        meta = `${fmtDate(s.ts)} · ${res} habitantes · ${clues}/8 diarios · ${(d.buildings || []).length} construcciones`;
       }
       if (m.titleMode) {
         if (!s.empty && !s.corrupt) actions += `<button class="btn primary small" data-act="slot-load" data-slot="${s.slot}">Cargar</button>`;
@@ -848,10 +858,10 @@ export class UI {
   }
   mHelp() {
     return this.header('Cómo jugar', 'Guía rápida del náufrago', 'i-compass') + `<div class="modal-body"><div class="help-grid">
-      <div class="help-card"><h4>🧭 Primeros pasos</h4><ol class="help-steps"><li>Despiertas en la playa de <b>Isla Coral</b>. Sigue el sendero tierra adentro hasta el claro del campamento.</li><li>Recolecta <b>troncos, fibra, fruta y piedra</b> con el botón de acción.</li><li>Pulsa <b>Fabricar</b> para hacer cuerdas y <b>Construir</b> para levantar una fogata y un refugio.</li><li>Habla con <b>Tomás</b> y <b>Marina</b>: si les llevas lo que piden, se unirán a tu aldea y trabajarán para ti.</li><li>Fabrica un <b>banco de trabajo</b> y herramientas para explorar el resto del archipiélago.</li></ol></div>
-      <div class="help-card"><h4>⌨️ Controles</h4><div class="help-keys"><kbd>WASD</kbd><span>Moverte por la isla</span><kbd>Flechas</kbd><span>Moverte (alternativa)</span><kbd>E</kbd><span>Acción contextual (o toca el botón grande)</span><kbd>Clic / toque</kbd><span>Caminar hasta ese punto del terreno</span><kbd>I</kbd><span>Mochila e inventario</span><kbd>C</kbd><span>Fabricar</span><kbd>B</kbd><span>Construir</span><kbd>M</kbd><span>Carta náutica y viajes</span><kbd>J</kbd><span>Diario, aldea y metas</span><kbd>R</kbd><span>Encender / apagar antorcha</span><kbd>1–8</kbd><span>Acceso rápido</span><kbd>Espacio</kbd><span>Atacar / tirar del sedal</span><kbd>Esc</kbd><span>Pausa o cerrar ventana</span></div></div>
-      <div class="help-card"><h4>❤️ Supervivencia</h4><p>Vigila <b>salud, hidratación, saciedad, energía, temperatura y ánimo</b>. El agua bruta y la carne cruda pueden enfermarte: hiérvelas o ásalas en una <b>fogata</b>.</p><p>Duerme en un <b>refugio</b> para recuperar energía y pasar al amanecer. Junto al fuego entrarás en calor; bajo la lluvia te mojarás y pasarás frío.</p><p>El <b>colector de lluvia</b> y el <b>depósito de agua</b> se llenan cuando llueve. En la orilla puedes llenar <b>agua salada</b> y hervirla en la fogata para obtener <b>sal</b>. Las <b>parcelas</b> producen cosechas si las riegas cada día.</p></div>
-      <div class="help-card"><h4>⛵ Exploración y finales</h4><p>Repara el <b>velero</b> desde la carta náutica y navega entre 6 islas mayores y 12 islotes. Cada travesía consume agua segura según los sectores.</p><p>Repara la <b>torre de radio</b>, las <b>tres estaciones meteorológicas</b> y la <b>boya</b> para restaurar la red de observación y escuchar las cinco señales.</p><p>Puedes perseguir tres finales: <b>escapar</b> al continente, <b>restaurar la red</b> o <b>consolidar la comunidad</b>. Los tres pueden completarse en la misma partida.</p></div>
+      <div class="help-card"><h4><span class="h-ico">${icon('compass')}</span>Primeros pasos</h4><ol class="help-steps"><li>Despiertas en la playa de <b>Isla Coral</b>. Sigue el sendero tierra adentro hasta el claro del campamento.</li><li>Recolecta <b>troncos, fibra, fruta y piedra</b> con el botón de acción.</li><li>Pulsa <b>Fabricar</b> para hacer cuerdas y <b>Construir</b> para levantar una fogata y un refugio.</li><li>Habla con <b>Tomás</b> y <b>Marina</b>: si les llevas lo que piden, se unirán a tu aldea y trabajarán para ti.</li><li>Fabrica un <b>banco de trabajo</b> y herramientas para explorar el resto del archipiélago.</li></ol></div>
+      <div class="help-card"><h4><span class="h-ico">${icon('tap')}</span>Controles</h4><div class="help-keys"><kbd>WASD</kbd><span>Moverte por la isla</span><kbd>Flechas</kbd><span>Moverte (alternativa)</span><kbd>E</kbd><span>Acción contextual (o toca el botón grande)</span><kbd>Clic / toque</kbd><span>Caminar hasta ese punto del terreno</span><kbd>I</kbd><span>Mochila e inventario</span><kbd>C</kbd><span>Fabricar</span><kbd>B</kbd><span>Construir</span><kbd>M</kbd><span>Carta náutica y viajes</span><kbd>J</kbd><span>Diario, aldea y metas</span><kbd>R</kbd><span>Encender / apagar antorcha</span><kbd>1–8</kbd><span>Acceso rápido</span><kbd>Espacio</kbd><span>Atacar / tirar del sedal</span><kbd>Esc</kbd><span>Pausa o cerrar ventana</span></div></div>
+      <div class="help-card"><h4><span class="h-ico">${icon('heart')}</span>Supervivencia</h4><p>Vigila <b>salud, hidratación, saciedad, energía, temperatura y ánimo</b>. El agua bruta y la carne cruda pueden enfermarte: hiérvelas o ásalas en una <b>fogata</b>.</p><p>Duerme en un <b>refugio</b> para recuperar energía y pasar al amanecer. Junto al fuego entrarás en calor; bajo la lluvia te mojarás y pasarás frío.</p><p>El <b>colector de lluvia</b> y el <b>depósito de agua</b> se llenan cuando llueve. En la orilla puedes llenar <b>agua salada</b> y hervirla en la fogata para obtener <b>sal</b>. Las <b>parcelas</b> producen cosechas si las riegas cada día.</p></div>
+      <div class="help-card"><h4><span class="h-ico">${icon('boat')}</span>Exploración y finales</h4><p>Repara el <b>velero</b> desde la carta náutica y navega entre 6 islas mayores y 12 islotes. Cada travesía consume agua segura según los sectores.</p><p>Repara la <b>torre de radio</b>, las <b>tres estaciones meteorológicas</b> y la <b>boya</b> para restaurar la red de observación y escuchar las cinco señales.</p><p>Puedes perseguir tres finales: <b>escapar</b> al continente, <b>restaurar la red</b> o <b>consolidar la comunidad</b>. Los tres pueden completarse en la misma partida.</p></div>
     </div></div>`;
   }
   mConfirm(m) {
@@ -872,7 +882,7 @@ export class UI {
     const ov = $('ending-overlay');
     ov.classList.toggle('defeat', !!e.defeat);
     $('ending-kicker').textContent = e.kicker || 'FINAL ALCANZADO';
-    $('ending-emblem').textContent = e.emblem || '🌅';
+    $('ending-emblem').innerHTML = icon(e.emblem || 'sunrise');
     $('ending-title').textContent = e.title || '';
     $('ending-text').textContent = e.text || '';
     $('ending-stats').innerHTML = (e.stats || []).map(s => `<span class="stat-pill"><b>${esc(s[0])}</b>${esc(s[1])}</span>`).join('');

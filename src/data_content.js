@@ -14,11 +14,11 @@ export const WEATHER_DAYS = [
 ];
 
 export const WEATHER_TYPES = {
-  despejado: { label: 'Despejado', icon: '☀️', rain: 0, wind: 0, light: 1 },
-  nublado: { label: 'Nublado', icon: '⛅', rain: 0, wind: 0.2, light: 0.78 },
-  lluvia: { label: 'Lluvia', icon: '🌧️', rain: 0.65, wind: 0.5, light: 0.6 },
-  tormenta: { label: 'Tormenta', icon: '⛈️', rain: 1, wind: 1, light: 0.42 },
-  calor: { label: 'Calor intenso', icon: '🌤️', rain: 0, wind: 0.15, light: 1.08 },
+  despejado: { label: 'Despejado', icon: 'sun', rain: 0, wind: 0, light: 1 },
+  nublado: { label: 'Nublado', icon: 'cloud', rain: 0, wind: 0.2, light: 0.78 },
+  lluvia: { label: 'Lluvia', icon: 'rain', rain: 0.65, wind: 0.5, light: 0.6 },
+  tormenta: { label: 'Tormenta', icon: 'storm', rain: 1, wind: 1, light: 0.42 },
+  calor: { label: 'Calor intenso', icon: 'heat', rain: 0, wind: 0.15, light: 1.08 },
 };
 
 // ---------------------------------------------------------------------------
@@ -125,12 +125,12 @@ export const MINOR_IDS = ISLAND_LIST.filter(i => i.kind === 'minor').map(i => i.
 // HABITANTES
 // ---------------------------------------------------------------------------
 export const JOBS = {
-  recolector: { name: 'Recolector', icon: '🪓', desc: 'Cada 4 h de juego reúne 1 tronco y 1 fibra.', out: { wood_log: 1, fiber: 1 } },
-  aguador: { name: 'Aguador', icon: '🪣', desc: 'Cada 4 h de juego acarrea 1 agua bruta del manantial.', out: { raw_water: 1 } },
-  pescador: { name: 'Pescador', icon: '🎣', desc: 'Cada 4 h de juego consigue 1 pescado crudo.', out: { raw_fish: 1 } },
-  cocinero: { name: 'Cocinero', icon: '🍳', desc: 'Cada 4 h de juego prepara 1 pescado asado.', out: { cooked_fish: 1 } },
-  explorador: { name: 'Explorador', icon: '🧭', desc: 'Cada 4 h de juego recupera 1 chatarra de los pecios.', out: { scrap: 1 } },
-  artesano: { name: 'Artesano', icon: '🪚', desc: 'Cada 4 h de juego prepara 1 tabla en el banco.', out: { plank: 1 } },
+  recolector: { name: 'Recolector', icon: 'axe', desc: 'Cada 4 h de juego reúne 1 tronco y 1 fibra.', out: { wood_log: 1, fiber: 1 } },
+  aguador: { name: 'Aguador', icon: 'bucket', desc: 'Cada 4 h de juego acarrea 1 agua bruta del manantial.', out: { raw_water: 1 } },
+  pescador: { name: 'Pescador', icon: 'fish', desc: 'Cada 4 h de juego consigue 1 pescado crudo.', out: { raw_fish: 1 } },
+  cocinero: { name: 'Cocinero', icon: 'pan', desc: 'Cada 4 h de juego prepara 1 pescado asado.', out: { cooked_fish: 1 } },
+  explorador: { name: 'Explorador', icon: 'compass', desc: 'Cada 4 h de juego recupera 1 chatarra de los pecios.', out: { scrap: 1 } },
+  artesano: { name: 'Artesano', icon: 'saw', desc: 'Cada 4 h de juego prepara 1 tabla en el banco.', out: { plank: 1 } },
 };
 
 export const NPCS = {
@@ -235,12 +235,12 @@ export const RADIO_SIGNALS = [
 // CONOCIMIENTO: seis ramas, evidencias únicas por nodo.
 // ---------------------------------------------------------------------------
 export const KNOWLEDGE = {
-  filtro_basico: { id: 'filtro_basico', name: 'Filtro básico', branch: 'Supervivencia', icon: '💧', threshold: 2, events: ['water_boiled', 'injury_treated'], hint: 'Hierve agua y trata una herida.', bonus: '-10% de probabilidad de enfermar con agua bruta.' },
-  rosa_mareas: { id: 'rosa_mareas', name: 'Rosa de mareas', branch: 'Navegación', icon: '🧭', threshold: 3, events: ['voyage', 'map_fragment', 'station_repaired'], hint: 'Viaja, encuentra un fragmento de carta y repara una estación.', bonus: '-15% de agua necesaria en cada travesía.' },
-  semillero: { id: 'semillero', name: 'Semillero', branch: 'Agricultura', icon: '🌱', threshold: 3, events: ['crop_planted', 'crop_watered', 'crop_harvested'], hint: 'Siembra, riega y cosecha una parcela.', bonus: '+1 unidad en cada cosecha.' },
-  refugio_reforzado: { id: 'refugio_reforzado', name: 'Refugio reforzado', branch: 'Construcción', icon: '🛖', threshold: 4, events: ['build_banco_trabajo', 'build_colector', 'build_refugio', 'build_deposito_agua', 'build_muelle', 'build_telar', 'build_horno', 'build_parcela', 'build_baul', 'build_fogata'], hint: 'Construye cuatro estructuras diferentes.', bonus: '+10 de energía al dormir en un refugio.' },
-  horno_simple: { id: 'horno_simple', name: 'Horno simple', branch: 'Metalurgia', icon: '🔥', threshold: 4, events: ['ore_mined', 'coal_made', 'copper_smelted', 'brick_made', 'glass_made'], hint: 'Extrae mineral, fabrica carbón, lingote, ladrillo o vidrio.', bonus: 'Las herramientas fabricadas duran un 10% más.' },
-  circuito_seguro: { id: 'circuito_seguro', name: 'Circuito seguro', branch: 'Energía', icon: '⚡', threshold: 4, events: ['build_panel_solar', 'build_bateria', 'build_lampara', 'grid_checked'], hint: 'Construye panel, batería y lámpara; revisa la red en Aldea.', bonus: 'Las lámparas del campamento iluminan más.' },
+  filtro_basico: { id: 'filtro_basico', name: 'Filtro básico', branch: 'Supervivencia', icon: 'water', threshold: 2, events: ['water_boiled', 'injury_treated'], hint: 'Hierve agua y trata una herida.', bonus: '-10% de probabilidad de enfermar con agua bruta.' },
+  rosa_mareas: { id: 'rosa_mareas', name: 'Rosa de mareas', branch: 'Navegación', icon: 'compass', threshold: 3, events: ['voyage', 'map_fragment', 'station_repaired'], hint: 'Viaja, encuentra un fragmento de carta y repara una estación.', bonus: '-15% de agua necesaria en cada travesía.' },
+  semillero: { id: 'semillero', name: 'Semillero', branch: 'Agricultura', icon: 'grow', threshold: 3, events: ['crop_planted', 'crop_watered', 'crop_harvested'], hint: 'Siembra, riega y cosecha una parcela.', bonus: '+1 unidad en cada cosecha.' },
+  refugio_reforzado: { id: 'refugio_reforzado', name: 'Refugio reforzado', branch: 'Construcción', icon: 'hut', threshold: 4, events: ['build_banco_trabajo', 'build_colector', 'build_refugio', 'build_deposito_agua', 'build_muelle', 'build_telar', 'build_horno', 'build_parcela', 'build_baul', 'build_fogata'], hint: 'Construye cuatro estructuras diferentes.', bonus: '+10 de energía al dormir en un refugio.' },
+  horno_simple: { id: 'horno_simple', name: 'Horno simple', branch: 'Metalurgia', icon: 'fire', threshold: 4, events: ['ore_mined', 'coal_made', 'copper_smelted', 'brick_made', 'glass_made'], hint: 'Extrae mineral, fabrica carbón, lingote, ladrillo o vidrio.', bonus: 'Las herramientas fabricadas duran un 10% más.' },
+  circuito_seguro: { id: 'circuito_seguro', name: 'Circuito seguro', branch: 'Energía', icon: 'bolt', threshold: 4, events: ['build_panel_solar', 'build_bateria', 'build_lampara', 'grid_checked'], hint: 'Construye panel, batería y lámpara; revisa la red en Aldea.', bonus: 'Las lámparas del campamento iluminan más.' },
 };
 
 // ---------------------------------------------------------------------------
@@ -248,19 +248,19 @@ export const KNOWLEDGE = {
 // ---------------------------------------------------------------------------
 export const GOALS = {
   escape: {
-    id: 'escape', name: 'Escapar del archipiélago', icon: '⛵',
+    id: 'escape', name: 'Escapar del archipiélago', icon: 'boat',
     desc: 'Repara el velero, reúne provisiones y traza una ruta segura hasta el continente.',
     requirements: { boat: true, scrap: 12, rope: 6, fresh_water: 20, residents: 5 },
     final: 'Zarpar al continente', reward: 'Desenlace «La estela del Estrella del Sur».',
   },
   observation: {
-    id: 'observation', name: 'Restaurar la red de observación', icon: '📡',
+    id: 'observation', name: 'Restaurar la red de observación', icon: 'radio',
     desc: 'Devuelve la voz a las tres estaciones, la torre de radio y la boya del arrecife.',
     requirements: { stations: 3, tower: true, readings: 5 },
     final: 'Sincronizar la red al amanecer', reward: 'Desenlace «El océano contesta».',
   },
   community: {
-    id: 'community', name: 'Consolidar la comunidad', icon: '🏘️',
+    id: 'community', name: 'Consolidar la comunidad', icon: 'village',
     desc: 'Ocho supervivientes, cuatro refugios, un depósito de agua y trabajos activos.',
     requirements: { residents: 8, shelters: 4, waterDeposit: 1, jobs: 3 },
     final: 'Convocar la asamblea del campamento', reward: 'Desenlace «La isla que respira».',

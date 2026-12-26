@@ -79,28 +79,28 @@ export const RECIPES = {
 };
 
 export const STATIONS = {
-  mano: { name: 'A mano', icon: '✋', desc: 'Siempre disponible.' },
-  fogata: { name: 'Fogata', icon: '🔥', desc: 'Requiere estar cerca de una fogata.' },
-  banco: { name: 'Banco de trabajo', icon: '🛠️', desc: 'Requiere estar cerca de un banco de trabajo.' },
-  horno: { name: 'Horno', icon: '🧱', desc: 'Requiere estar cerca de un horno.' },
-  telar: { name: 'Telar', icon: '🧵', desc: 'Requiere estar cerca de un telar.' },
+  mano: { name: 'A mano', icon: 'hand', desc: 'Siempre disponible.' },
+  fogata: { name: 'Fogata', icon: 'fire', desc: 'Requiere estar cerca de una fogata.' },
+  banco: { name: 'Banco de trabajo', icon: 'craft', desc: 'Requiere estar cerca de un banco de trabajo.' },
+  horno: { name: 'Horno', icon: 'kiln', desc: 'Requiere estar cerca de un horno.' },
+  telar: { name: 'Telar', icon: 'loom', desc: 'Requiere estar cerca de un telar.' },
 };
 
 // Construcciones. size [ancho, alto] en celdas; station = estación que habilita.
 export const BUILDINGS = {
-  refugio: { name: 'Refugio', icon: '🛖', size: [2, 2], cost: { wood_log: 6, fiber: 4, rope: 2 }, beds: 2, desc: 'Choza de madera y paja con dos camas. Permite dormir hasta el amanecer.' },
-  fogata: { name: 'Fogata', icon: '🔥', size: [1, 1], cost: { stone: 3, wood_log: 2 }, station: 'fogata', desc: 'Cocina, hierve agua y te da luz y calor.' },
-  banco_trabajo: { name: 'Banco de trabajo', icon: '🛠️', size: [2, 1], cost: { plank: 3, stone: 2, rope: 2 }, station: 'banco', desc: 'Desbloquea herramientas y artesanía avanzada.' },
-  colector: { name: 'Colector de lluvia', icon: '🪣', size: [1, 1], cost: { plank: 2, fiber: 2 }, desc: 'Recoge hasta 4 unidades de agua bruta cuando llueve.' },
-  deposito_agua: { name: 'Depósito de agua', icon: '🛢️', size: [1, 1], cost: { plank: 4, stone: 3, clay: 2 }, desc: 'Gran depósito del asentamiento. Cuenta para la meta Comunidad.' },
-  parcela: { name: 'Parcela de cultivo', icon: '🌱', size: [1, 1], cost: { wood_log: 2, fiber: 1 }, desc: 'Tierra fértil: planta, riega y cosecha cultivos.' },
-  baul: { name: 'Baúl de almacén', icon: '📦', size: [1, 1], cost: { plank: 2, rope: 1 }, desc: 'Amplía el almacén del campamento en 8 espacios.' },
-  muelle: { name: 'Muelle', icon: '🪵', size: [2, 2], cost: { plank: 6, stone: 4, rope: 2 }, desc: 'Embarcadero del asentamiento. Cuenta para la meta Comunidad.' },
-  telar: { name: 'Telar', icon: '🧵', size: [1, 1], cost: { plank: 4, fiber: 4, rope: 2 }, station: 'telar', desc: 'Teje tela y prepara remedios herbales.' },
-  horno: { name: 'Horno', icon: '🧱', size: [2, 2], cost: { stone: 6, clay: 3, wood_log: 2 }, station: 'horno', desc: 'Funde mineral, cuece ladrillos y fabrica vidrio.' },
-  panel_solar: { name: 'Panel solar', icon: '☀️', size: [1, 1], cost: { scrap: 2, glass: 2, copper_ingot: 1 }, power: 'solar', desc: 'Genera hasta 80 W durante el día para la red del campamento.' },
-  bateria: { name: 'Batería', icon: '🔋', size: [1, 1], cost: { battery: 1, scrap: 2, plank: 2 }, power: 'battery', desc: 'Almacena hasta 1200 Wh de energía solar.' },
-  lampara: { name: 'Lámpara', icon: '🏮', size: [1, 1], cost: { scrap: 1, copper_ingot: 1, glass: 1 }, power: 'lamp', desc: 'Lámpara eléctrica (20 W). Ilumina el campamento de noche.' },
+  refugio: { name: 'Refugio', icon: 'hut', size: [2, 2], cost: { wood_log: 6, fiber: 4, rope: 2 }, beds: 2, desc: 'Choza de madera y paja con dos camas. Permite dormir hasta el amanecer.' },
+  fogata: { name: 'Fogata', icon: 'fire', size: [1, 1], cost: { stone: 3, wood_log: 2 }, station: 'fogata', desc: 'Cocina, hierve agua y te da luz y calor.' },
+  banco_trabajo: { name: 'Banco de trabajo', icon: 'craft', size: [2, 1], cost: { plank: 3, stone: 2, rope: 2 }, station: 'banco', desc: 'Desbloquea herramientas y artesanía avanzada.' },
+  colector: { name: 'Colector de lluvia', icon: 'bucket', size: [1, 1], cost: { plank: 2, fiber: 2 }, desc: 'Recoge hasta 4 unidades de agua bruta cuando llueve.' },
+  deposito_agua: { name: 'Depósito de agua', icon: 'water', size: [1, 1], cost: { plank: 4, stone: 3, clay: 2 }, desc: 'Gran depósito del asentamiento. Cuenta para la meta Comunidad.' },
+  parcela: { name: 'Parcela de cultivo', icon: 'grow', size: [1, 1], cost: { wood_log: 2, fiber: 1 }, desc: 'Tierra fértil: planta, riega y cosecha cultivos.' },
+  baul: { name: 'Baúl de almacén', icon: 'box', size: [1, 1], cost: { plank: 2, rope: 1 }, desc: 'Amplía el almacén del campamento en 8 espacios.' },
+  muelle: { name: 'Muelle', icon: 'plank', size: [2, 2], cost: { plank: 6, stone: 4, rope: 2 }, desc: 'Embarcadero del asentamiento. Cuenta para la meta Comunidad.' },
+  telar: { name: 'Telar', icon: 'loom', size: [1, 1], cost: { plank: 4, fiber: 4, rope: 2 }, station: 'telar', desc: 'Teje tela y prepara remedios herbales.' },
+  horno: { name: 'Horno', icon: 'kiln', size: [2, 2], cost: { stone: 6, clay: 3, wood_log: 2 }, station: 'horno', desc: 'Funde mineral, cuece ladrillos y fabrica vidrio.' },
+  panel_solar: { name: 'Panel solar', icon: 'sun', size: [1, 1], cost: { scrap: 2, glass: 2, copper_ingot: 1 }, power: 'solar', desc: 'Genera hasta 80 W durante el día para la red del campamento.' },
+  bateria: { name: 'Batería', icon: 'battery', size: [1, 1], cost: { battery: 1, scrap: 2, plank: 2 }, power: 'battery', desc: 'Almacena hasta 1200 Wh de energía solar.' },
+  lampara: { name: 'Lámpara', icon: 'bulb', size: [1, 1], cost: { scrap: 1, copper_ingot: 1, glass: 1 }, power: 'lamp', desc: 'Lámpara eléctrica (20 W). Ilumina el campamento de noche.' },
 };
 
 export const CROPS = {
