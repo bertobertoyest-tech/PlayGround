@@ -6,7 +6,7 @@ import {
 import { HERO_LOOK } from './icons.js';
 import { NPCS } from './data_content.js';
 import { hash2, clamp } from './utils.js';
-import { getWeather, getDayInfo, getPower, getCropInfo, nightAmount } from './state.js';
+import { getWeather, getDayInfo, getPower, getCropInfo, nightAmount, knowledgeProgress } from './state.js';
 
 const TILE_COLORS = {
   [T.DEEP]: '#0a3654', [T.WATER]: '#0e4a6b', [T.SHALLOW]: '#238391',
@@ -471,13 +471,14 @@ export class Renderer {
     // Luz del jugador
     if (hasTorch) addLight(ppx, ppy - 12, world.isCave ? 6.6 : 5.2, 1, 'warm');
     else addLight(ppx, ppy - 10, world.isCave ? 2.5 : 1.7, world.isCave ? 0.85 : 0.6, 'cool');
-    // Construcciones con luz
+    // Construcciones con luz (la mejora Circuito seguro amplía el radio de las lámparas)
+    const lampR = knowledgeProgress(S, 'circuito_seguro').unlocked ? 5.0 : 3.6;
     for (const b of S.buildings) {
       if (b.island !== world.id) continue;
       const cx = (b.x + b.w / 2) * TILE, cy = (b.y + b.h / 2) * TILE;
       if (b.type === 'fogata') addLight(cx, cy, 4.3 + Math.sin(now * 7 + b.x) * 0.15, 1, 'warm');
       else if (b.type === 'refugio') addLight(cx, cy - 8, 2.8, 0.75, 'warm');
-      else if (b.type === 'lampara' && getPower(S).powered) addLight(cx, cy - 8, 3.6, 0.95, 'warm');
+      else if (b.type === 'lampara' && getPower(S).powered) addLight(cx, cy - 8, lampR, 0.95, 'warm');
       else if (b.type === 'parcela' && getCropInfo(S, b)?.mature) addLight(cx, cy, 1.1, 0.35, 'cool');
     }
     // POIs que emiten luz

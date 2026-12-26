@@ -346,6 +346,27 @@ export function generateSurface(islandId, seedBase = 0) {
       }
     }
   }
+  // Descartar recursos en bolsas de tierra desconectadas de la llegada.
+  const reach = new Set([key(portTile.x, portTile.y)]);
+  const rq = [[portTile.x, portTile.y]];
+  for (let h = 0; h < rq.length; h++) {
+    const [x, y] = rq[h];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (reach.has(k) || !isWalkableTile(world, nx, ny)) continue;
+      reach.add(k); rq.push([nx, ny]);
+    }
+  }
+  const reachableNodes = nodes.filter(n => reach.has(key(n.tx, n.ty)));
+  if (reachableNodes.length !== nodes.length) {
+    nodes.length = 0; nodes.push(...reachableNodes);
+    nodeBuckets.clear();
+    for (const n of nodes) {
+      const bk = `${Math.floor(n.tx / 6)},${Math.floor(n.ty / 6)}`;
+      if (!nodeBuckets.has(bk)) nodeBuckets.set(bk, []);
+      nodeBuckets.get(bk).push(n);
+    }
+  }
   world.nodes = nodes; world.buckets = nodeBuckets;
   // Calcular bordes
   computeEdges(world);

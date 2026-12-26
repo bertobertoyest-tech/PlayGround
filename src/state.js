@@ -68,7 +68,7 @@ export function createState(slot = 1) {
     store: {},
     depleted: {},
     stats2: {
-      steps: 0, gathered: 0, crafted: 0, built: 0, fish: 0, cooked: 0, harvested: 0,
+      steps: 0, gathered: 0, crafted: 0, built: 0, fish: 0, cooked: 0,
       repairs: 0, deaths: 0, sailed: 0, clues: 0, fragments: 0, days: 1, playSec: 0,
       planted: 0, harvested: 0, looted: 0,
     },
