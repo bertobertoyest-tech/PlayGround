@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2e46">
+  <meta name="description" content="Náufrago / Lost Island — Supervivencia pixel art en un archipiélago perdido. Explora, construye, forma una comunidad y devuelve la voz al océano.">
+  <title>Náufrago / Lost Island</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<!-- Iconos SVG reutilizables -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.7-9.1C.7 8.5 2.9 4.6 6.7 4.2c2-.2 3.7.8 5.3 2.7 1.6-1.9 3.3-2.9 5.3-2.7 3.8.4 6 4.3 4.4 7.7C19.5 16.3 12 21 12 21Z" fill="currentColor"/></symbol>
+  <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 2.5S5.5 10 5.5 14.7a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z" fill="currentColor"/><path d="M9 15.2c.3 1.6 1.4 2.6 3 2.8" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v7M10 3v7M8.5 10v11M17 3c-2 1-3.2 3.3-2.7 6 .3 1.8 1.4 2.7 2.7 3v9M17 3v9" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4 13.6h6.2L9 22l10-12.2h-6.4L13.5 2Z" fill="currentColor"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 4a2.5 2.5 0 0 1 5 0v9.2a4.8 4.8 0 1 1-5 0V4Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12.5" cy="17" r="2.2" fill="currentColor"/><path d="M12.5 9v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.7" cy="10" r="1.3" fill="currentColor"/><circle cx="15.3" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.3c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8.5h14l1.3 11.2a1.5 1.5 0 0 1-1.5 1.8H5.2a1.5 1.5 0 0 1-1.5-1.8L5 8.5Z" fill="currentColor"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="9" y="12" width="6" height="2" rx="1" fill="#0b2e46" opacity=".5"/></symbol>
+  <symbol id="i-craft" viewBox="0 0 24 24"><path d="m4 20 9.8-9.8M13 5l6 6M9 5h10v10h-3V8H9V5Z" fill="currentColor"/><path d="m4 20 2.5-.5L5 18l-1 2Z" fill="currentColor"/><path d="M14 11 7 18" stroke="#0b2e46" stroke-opacity=".35" stroke-width="1.5"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><path d="M3 20h18v-2H3v2ZM5 18V11l7-6.5L19 11v7h-4v-5H9v5H5Z" fill="currentColor"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5V6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 3.5V18M15 6.5V21" stroke="currentColor" stroke-width="1.5" opacity=".65"/><circle cx="15.6" cy="11.5" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.3 4 12 6c2.7-2 5.5-2 8-.5v13c-2.5-1.5-5.3-1.5-8 .5-2.7-2-5.5-2-8-.5v-13Z" fill="currentColor"/><path d="M12 6v13" stroke="#0b2e46" stroke-opacity=".45" stroke-width="1.5"/><path d="M6.5 8.5h3M6.5 11.5h3M14.5 8.5h3M14.5 11.5h3" stroke="#0b2e46" stroke-opacity=".35" stroke-width="1.2"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12.5 2.5c.5 3-2.3 4.4-2.3 7.2 0 1.2-.8 1.8-1.6 1.2-1-.8-1.4-2-1.4-3.2C5.4 9.7 4.5 12.4 4.5 15a7.5 7.5 0 0 0 15 0c0-4.8-3.5-8.2-7-12.5Zm-.7 17.2a4 4 0 0 1-3.9-4.2c0-1.8 1-3 2.3-4.2.2 1.5 1 2.2 1.7 2.9.6.7 1.2 1.3 1.2 2.3a2.2 2.2 0 0 1-1.3 3.2Z" fill="currentColor"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.8 8.2-2 5.6-5.6 2 2-5.6 5.6-2Z" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="#0b2e46"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z" fill="currentColor"/><path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5L7 4.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9.5 11V5.2a1.6 1.6 0 0 1 3.2 0V10m0-4.2a1.6 1.6 0 0 1 3.2 0V10m0-2.5a1.6 1.6 0 0 1 3.1.4v5.6c0 4.2-2.7 7.8-6.8 7.8-2.7 0-4.4-1.2-6-3.6L3.8 13c-.8-1.2.2-2.8 1.7-2.8.7 0 1.3.3 1.8.9L9.5 13V11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8L12 2.8Z" fill="currentColor"/></symbol>
+  <symbol id="i-drop-plus" viewBox="0 0 24 24"><path d="M10 3S4.5 9.3 4.5 13.5a5.5 5.5 0 0 0 11 0C15.5 9.3 10 3 10 3Z" fill="currentColor"/><path d="M19 12v6m-3-3h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="app">
+  <!-- ===================== ESCENA DE JUEGO ===================== -->
+  <canvas id="game-canvas" aria-label="Mundo de Náufrago"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="damage-vfx" aria-hidden="true"></div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden" aria-live="off">
+    <div class="hud-topleft">
+      <div class="clock-pill panel-glass">
+        <div class="clock-sun" id="clock-icon">☀️</div>
+        <div class="clock-text">
+          <b id="hud-time">06:00</b>
+          <span id="hud-day">Día 1 · Estación de lluvias</span>
+        </div>
+        <div class="clock-sep"></div>
+        <div class="clock-weather">
+          <b id="hud-weather">Brisa matinal</b>
+          <span id="hud-temp">24 °C · Marea alta</span>
+        </div>
+      </div>
+      <div class="vitals panel-glass" id="vitals"></div>
+      <button class="torch-toggle hidden" id="torch-btn" title="Encender / apagar antorcha (R)">
+        <svg><use href="#i-fire"/></svg><span>Antorcha</span>
+      </button>
+      <div class="status-chips" id="status-chips"></div>
+    </div>
+
+    <div class="hud-topright">
+      <div class="top-actions">
+        <div class="res-pill panel-glass" id="res-pill" title="Supervivientes en tu comunidad">
+          <svg><use href="#i-smile"/></svg><b id="hud-residents">0</b><span>aldea</span>
+        </div>
+        <button class="icon-btn panel-glass" id="btn-pause" aria-label="Menú de pausa" title="Pausa (Esc)"><svg><use href="#i-pause"/></svg></button>
+      </div>
+      <button class="minimap-wrap panel-glass" id="minimap-wrap" title="Abrir carta náutica (M)" aria-label="Abrir mapa">
+        <canvas id="minimap" width="156" height="108"></canvas>
+        <span class="minimap-label" id="minimap-label">ISLA CORAL</span>
+      </button>
+      <button class="objective-box panel-glass" id="objective-box" title="Abrir diario (J)">
+        <span class="objective-kicker">CUADERNO DE BITÁCORA</span>
+        <div id="objective-list"></div>
+      </button>
+    </div>
+
+    <div class="arrival-banner hidden" id="arrival-banner">
+      <span id="arrival-kicker">NUEVO DESTINO</span>
+      <h2 id="arrival-title">Isla Ceniza</h2>
+      <p id="arrival-sub">Laderas de ceniza y vetas de cobre</p>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="prompt-chip" id="prompt-chip"><kbd>E</kbd><span id="prompt-text">Explora la isla</span></div>
+      <div class="hud-tools" id="hud-tools">
+        <button class="tool-btn" data-tool="inventory" title="Mochila (I)"><span class="tool-ico"><svg><use href="#i-bag"/></svg></span><small>Mochila</small><kbd>I</kbd></button>
+        <button class="tool-btn" data-tool="craft" title="Fabricar (C)"><span class="tool-ico"><svg><use href="#i-craft"/></svg></span><small>Fabricar</small><kbd>C</kbd></button>
+        <button class="tool-btn" data-tool="build" title="Construir (B)"><span class="tool-ico"><svg><use href="#i-build"/></svg></span><small>Construir</small><kbd>B</kbd></button>
+        <button class="tool-btn" data-tool="map" title="Carta náutica (M)"><span class="tool-ico"><svg><use href="#i-map"/></svg></span><small>Mapa</small><kbd>M</kbd></button>
+        <button class="tool-btn" data-tool="journal" title="Diario y aldea (J)"><span class="tool-ico"><svg><use href="#i-book"/></svg></span><small>Diario</small><kbd>J</kbd></button>
+      </div>
+      <div class="hotbar" id="hotbar" aria-label="Acceso rápido"></div>
+    </div>
+
+    <div class="joystick" id="joystick" aria-label="Control de movimiento">
+      <div class="joystick-ring"><span class="j-arrow n">▲</span><span class="j-arrow s">▼</span><span class="j-arrow w">◀</span><span class="j-arrow e">▶</span></div>
+      <div class="joystick-knob" id="joystick-knob"></div>
+      <small>MOVER</small>
+    </div>
+
+    <button class="action-btn" id="action-btn" aria-label="Acción contextual">
+      <span class="action-glow"></span>
+      <svg id="action-icon"><use href="#i-hand"/></svg>
+      <b id="action-label">Acción</b>
+      <kbd>E</kbd>
+    </button>
+
+    <div class="placement-bar hidden" id="placement-bar">
+      <div class="placement-info"><span class="dot"></span><b id="placement-name">Refugio</b><span id="placement-hint">Toca el terreno para mover la vista previa</span></div>
+      <div class="placement-actions">
+        <button class="btn small ghost" id="placement-cancel">Cancelar</button>
+        <button class="btn small primary" id="placement-confirm">Confirmar</button>
+      </div>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+  </div>
+
+  <!-- ===================== MINIJUEGO DE PESCA ===================== -->
+  <div id="fishing-overlay" class="hidden">
+    <div class="fishing-card panel">
+      <div class="fishing-title"><span>🎣</span><div><b id="fishing-title">Lanzando el sedal…</b><small id="fishing-sub">Espera a que pique el anzuelo</small></div></div>
+      <div class="fishing-track" id="fishing-track">
+        <div class="fishing-zone" id="fishing-zone"></div>
+        <div class="fishing-marker" id="fishing-marker"></div>
+      </div>
+      <div class="fishing-actions">
+        <button class="btn ghost small" id="fishing-cancel">Recoger</button>
+        <button class="btn primary" id="fishing-reel" disabled>¡Tirar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODALES ===================== -->
+  <div id="modal-root" class="hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card" id="modal-card"></div>
+  </div>
+
+  <!-- ===================== TARJETA DE INTRO / NARRATIVA ===================== -->
+  <div id="story-card" class="hidden">
+    <div class="story-inner">
+      <span class="story-kicker" id="story-kicker">PRÓLOGO · EL NAUFRAGIO</span>
+      <h2 id="story-title">Has despertado en una playa que no conoces.</h2>
+      <div class="story-text" id="story-text"></div>
+      <button class="btn primary big" id="story-btn"><svg><use href="#i-play"/></svg><span>Despertar en la playa</span></button>
+    </div>
+  </div>
+
+  <!-- ===================== FINAL / DERROTA ===================== -->
+  <div id="ending-overlay" class="hidden">
+    <div class="ending-rays" aria-hidden="true"></div>
+    <div class="ending-inner">
+      <span class="ending-kicker" id="ending-kicker">FINAL ALCANZADO</span>
+      <div class="ending-emblem" id="ending-emblem">🌅</div>
+      <h2 id="ending-title">El océano contesta</h2>
+      <p id="ending-text"></p>
+      <div class="ending-stats" id="ending-stats"></div>
+      <div class="ending-actions">
+        <button class="btn primary" id="ending-continue">Seguir explorando</button>
+        <button class="btn ghost" id="ending-title-btn">Volver al título</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PANTALLA DE TÍTULO ===================== -->
+  <section id="title-screen">
+    <div class="title-art"><canvas id="title-canvas" width="720" height="400"></canvas></div>
+    <div class="title-scrim" aria-hidden="true"></div>
+    <div class="title-grain" aria-hidden="true"></div>
+
+    <header class="title-top">
+      <div class="brand-mini"><span class="brand-mark">✦</span> NÁUFRAGO <em>/ LOST ISLAND</em></div>
+      <div class="title-top-actions">
+        <span class="offline-badge">● JUEGO OFFLINE</span>
+        <button class="title-sound icon-btn" id="title-sound" aria-label="Activar o desactivar sonido"><svg><use href="#i-sound"/></svg></button>
+      </div>
+    </header>
+
+    <main class="title-content">
+      <div class="title-kicker"><span></span> SUPERVIVENCIA · EXPLORACIÓN · COMUNIDAD <span></span></div>
+      <h1 class="title-logo" aria-label="Náufrago / Lost Island">
+        <span class="logo-main">NÁUFRAGO</span>
+        <span class="logo-sub"><i></i> LOST ISLAND <i></i></span>
+      </h1>
+      <p class="title-lead">El mar guardó tu naufragio. La isla guarda las respuestas.<br>Explora el archipiélago, levanta un hogar y devuelve la voz al océano.</p>
+      <div class="title-actions">
+        <button class="btn primary big" id="btn-new"><svg><use href="#i-compass"/></svg><span>Nueva partida</span></button>
+        <button class="btn glass big hidden" id="btn-continue"><svg><use href="#i-play"/></svg><span>Continuar</span><small id="continue-meta"></small></button>
+      </div>
+      <div class="title-subactions">
+        <button class="link-btn" id="btn-slots"><svg><use href="#i-book"/></svg> Partidas guardadas</button>
+        <button class="link-btn" id="btn-howto"><svg><use href="#i-compass"/></svg> Cómo jugar</button>
+      </div>
+      <div class="title-features">
+        <div class="feature"><b>6</b><span>islas mayores<br>y 12 islotes</span></div>
+        <div class="feature"><b>3</b><span>finales distintos<br>por descubrir</span></div>
+        <div class="feature"><b>∞</b><span>construye, cultiva<br>y forma tu aldea</span></div>
+        <div class="feature"><b>100%</b><span>offline · guardado<br>automático</span></div>
+      </div>
+    </main>
+
+    <footer class="title-footer">
+      <span>Una aventura pixel art cenital · Español</span>
+      <span class="title-footer-mid">Toca o usa <kbd>WASD</kbd> + <kbd>E</kbd></span>
+      <span>v1.0 · Archipiélago Estrella del Sur</span>
+    </footer>
+  </section>
+
+  <!-- ===================== FUNDIDO ===================== -->
+  <div id="fade" aria-hidden="true"></div>
+  <div id="rotate-hint" class="hidden">Gira el dispositivo para una experiencia más amplia</div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
