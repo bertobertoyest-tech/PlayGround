@@ -1183,8 +1183,12 @@ class Game {
       const info = this.poiActionInfo(poi);
       consider(d - 0.45, { type: 'poi', poi, ...info, hx: poi.tx, hy: poi.ty });
     }
-    if ((!best || bestScore > 1.85) && St.invCount(S, 'fishing_rod') > 0 && this.nearWater()) {
+    const nearW = this.nearWater();
+    if ((!best || bestScore > 1.85) && St.invCount(S, 'fishing_rod') > 0 && nearW) {
       consider(2.1, { type: 'fish', short: 'Pescar', prompt: 'Lanzar el sedal y pescar en la orilla', icon: 'i-hand', enabled: true });
+    }
+    if (nearW && !w.isCave && (!best || bestScore > 1.95)) {
+      consider(2.35, { type: 'saltwater', short: 'Agua salada', prompt: 'Llenar agua salada en la orilla', icon: 'i-drop-plus', enabled: true });
     }
     if (best) {
       R.interact = best;
@@ -1211,6 +1215,17 @@ class Game {
     else if (it.type === 'building') this.useBuilding(it.building);
     else if (it.type === 'poi') this.usePOI(it.poi);
     else if (it.type === 'fish') this.startFishing();
+    else if (it.type === 'saltwater') this.collectSaltWater();
+  }
+  collectSaltWater() {
+    const S = this.S; if (!S) return;
+    if (S.player.inCave) return;
+    St.invAdd(S, 'salt_water', 1); this.autoHotbar('salt_water');
+    S.stats2.gathered = (S.stats2.gathered || 0) + 1;
+    AudioSys.sfx('splash');
+    this.floater(S.player.x, S.player.y - 0.3, '+1 Agua salada', '#8fd4ff', 0.9);
+    this.ui.toast('Llenas una botella de agua salada. Hiérvela en la fogata para obtener sal.', 'info', '🌊', 2800);
+    this.ui.updateHUD(true);
   }
   doAttack() {
     if (!this.canOpenUI() || !this.S || this.runtime.placement) return;
@@ -1652,7 +1667,7 @@ class Game {
       parts.push(`+${n} ${def.name}`);
     }
     S.stats2.crafted = (S.stats2.crafted || 0) + total;
-    const evt = St.CRAFT_EVENT[id];
+    const evt = St.CRAFT_EVENT[id] || Object.keys(r.out).map(o => St.CRAFT_EVENT[o]).find(Boolean);
     if (evt) this.addEvent(evt);
     else if (r.out.fresh_water) this.addEvent('water_boiled');
     if (r.station === 'fogata') S.stats2.cooked = (S.stats2.cooked || 0) + total;

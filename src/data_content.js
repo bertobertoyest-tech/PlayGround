@@ -39,7 +39,7 @@ export const ISLANDS = {
       { type: 'ruin', id: 'ruin_01', near: 'frac', fx: 0.66, fy: 0.36, where: 'dry' },
       { type: 'cave', id: 'cave_01', near: 'frac', fx: 0.73, fy: 0.29, where: 'cave' },
       { type: 'tower', id: 'tower_01', near: 'frac', fx: 0.29, fy: 0.25, where: 'high' },
-      { type: 'diary', id: 'diary_02', near: 'poi', anchor: 'tower_01', dx: 3, dy: 2 },
+      { type: 'diary', id: 'diary_02', clueId: 'c2', near: 'poi', anchor: 'tower_01', dx: 3, dy: 2 },
       { type: 'tidewreck', id: 'tidewreck_01', near: 'frac', fx: 0.70, fy: 0.57, where: 'shallow' },
       { type: 'npc', id: 'npc_iker', npcId: 'iker', near: 'frac', fx: 0.67, fy: 0.63, where: 'land' },
       { type: 'wreck', id: 'wreck_02', near: 'frac', fx: 0.80, fy: 0.74, where: 'beach' },

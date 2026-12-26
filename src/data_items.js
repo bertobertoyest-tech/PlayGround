@@ -17,7 +17,7 @@ export const ITEMS = {
   battery: { name: 'Batería', mass: 1.2, stack: 5, cat: 'material', desc: 'Batería recuperada de 12 V. Alimenta sensores y la red del campamento.' },
   bandage: { name: 'Venda', mass: 0.1, stack: 10, cat: 'medico', desc: 'Venda limpia. Cura cortes y recupera salud.', use: { health: 22, label: 'Vendar herida' } },
   medicine: { name: 'Antibiótico', mass: 0.1, stack: 5, cat: 'medico', desc: 'Tratamiento para la infección. Se encuentra en botiquines y ruinas.', use: { health: 14, label: 'Tomar antibiótico' } },
-  salt: { name: 'Sal marina', mass: 0.3, stack: 20, cat: 'material', desc: 'Sal evaporada del agua de mar.' },
+  salt: { name: 'Sal marina', mass: 0.3, stack: 20, cat: 'material', desc: 'Sal evaporada del agua de mar. Sazona el guiso de la isla en la fogata.' },
   // --- agua y comida ---
   fresh_water: { name: 'Agua segura', mass: 0.5, stack: 20, cat: 'bebida', desc: 'Agua hervida y potable. Beber calma la sed y sirve para cocinar.', use: { hydr: 28, label: 'Beber agua' } },
   raw_water: { name: 'Agua bruta', mass: 0.5, stack: 20, cat: 'bebida', desc: 'Agua dulce sin tratar. Hervirla en la fogata la vuelve segura.', use: { hydr: 20, sick: 0.38, label: 'Beber (riesgo)' } },
@@ -69,7 +69,7 @@ export const RECIPES = {
   r_cooked_fish: { name: 'Pescado asado', station: 'fogata', out: { cooked_fish: 1 }, time: 3.5, inputs: { raw_fish: 1, wood_log: 1 }, note: 'Asado lento sobre las brasas.' },
   r_cooked_meat: { name: 'Carne asada', station: 'fogata', out: { cooked_meat: 1 }, time: 4, inputs: { raw_meat: 1, wood_log: 1 }, note: 'Sella la carne y elimina patógenos.' },
   r_fresh_water: { name: 'Agua segura', station: 'fogata', out: { fresh_water: 2 }, time: 4, inputs: { raw_water: 2, wood_log: 1 }, note: 'Hierve agua bruta durante varios minutos.' },
-  r_stew: { name: 'Guiso de la isla', station: 'fogata', out: { stew: 1 }, time: 5.5, inputs: { raw_fish: 1, tuber: 1, fresh_water: 1, wood_log: 1 }, note: 'El plato favorito del campamento.' },
+  r_stew: { name: 'Guiso de la isla', station: 'fogata', out: { stew: 1 }, time: 5.5, inputs: { raw_fish: 1, tuber: 1, fresh_water: 1, salt: 1, wood_log: 1 }, note: 'El plato favorito del campamento. La sal marina realza el caldo.' },
   r_salt: { name: 'Sal marina', station: 'fogata', out: { salt: 1 }, time: 4, inputs: { salt_water: 2, wood_log: 1 }, note: 'Evapora el agua de mar.' },
   r_brick: { name: 'Ladrillo', station: 'horno', out: { brick: 1 }, time: 5, inputs: { clay: 2, coal: 1 }, note: 'Cocción lenta a alta temperatura.' },
   r_copper_ingot: { name: 'Lingote de cobre', station: 'horno', out: { copper_ingot: 1 }, time: 7, inputs: { ore: 2, coal: 1 }, note: 'Funde el mineral y separa la escoria.' },
